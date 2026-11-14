@@ -1,0 +1,219 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: Golos;
+  src: url('/assets/fonts/golos-400.ttf');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Golos;
+  src: url('/assets/fonts/golos-500.ttf');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Golos;
+  src: url('/assets/fonts/golos-600.ttf');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Literata;
+  src: url('/assets/fonts/literata-400.ttf');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Literata;
+  src: url('/assets/fonts/literata-italic-400.ttf');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url('/assets/fonts/plex-mono-400.ttf');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Golos', Arial, sans-serif;
+  --font-serif: 'Literata', Georgia, serif;
+  --font-mono: 'Plex', monospace;
+  --color-paper: #f1eee5;
+  --color-surface: #faf8f1;
+  --color-ink: #202e29;
+  --color-muted: #5d685e;
+  --color-line: #d4d6c9;
+  --color-blue: #326299;
+  --color-olive: #45614c;
+  --color-forest: #172720;
+  --color-forest-light: #243c34;
+  --color-sage: #e3e8dc;
+  --color-blush: #e9e1d8;
+  --color-sand: #eae5d7;
+  --color-terminal: #1b2825;
+  --color-terminal-ink: #e4ebe1;
+  --color-terminal-muted: #a7b7ad;
+  --color-terminal-line: #3b4942;
+  --spacing-gutter: clamp(22px, 5.1vw, 80px);
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-md: 53.1875rem;
+  --breakpoint-lg: 68.75rem;
+  --breakpoint-xl: 90rem;
+  --ease-morpho: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 35px;
+    scrollbar-color: #98a99a #f1eee5;
+  }
+  body {
+    @apply m-0 bg-paper font-sans text-ink antialiased;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  ::selection {
+    background: #b8cbd4;
+    color: #182d2d;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 5px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button,
+  a,
+  input {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled,
+  input:disabled {
+    cursor: default;
+  }
+  input {
+    caret-color: var(--color-blue);
+  }
+}
+
+@layer components {
+  .section-heading {
+    @apply text-[34px] leading-[1.15] font-normal tracking-[-.035em] sm:text-[38px] md:text-[clamp(35px,3.6vw,52px)];
+  }
+  .magnetic {
+    translate: var(--magnet-x, 0px) var(--magnet-y, 0px);
+    transition:
+      translate 0.45s var(--ease-morpho),
+      background 0.25s,
+      box-shadow 0.35s;
+  }
+  .sky-veil {
+    background: linear-gradient(180deg, #f5eee51f 0%, transparent 50%, #17272005 66%, #172720 100%);
+  }
+  .original-butterfly {
+    transform: translate(var(--butterfly-x, 0px), var(--butterfly-y, 0px));
+    transition: transform 1s var(--ease-morpho);
+  }
+  .panel-glint:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(
+      ellipse 350px 220px at var(--light-x, 50%) var(--light-y, 0%),
+      #ffffff0d,
+      transparent 80%
+    );
+    opacity: var(--light-on, 0);
+    transition: opacity 0.4s;
+  }
+  .link-underline:after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+    transform: scaleX(0.3);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-morpho);
+  }
+  .link-underline:hover:after,
+  .link-underline:focus-visible:after {
+    transform: scaleX(1);
+  }
+  .nav-link:after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-morpho);
+  }
+  .nav-link:hover:after {
+    transform: scaleX(1);
+  }
+  .relay-line:after {
+    content: '';
+    position: absolute;
+    left: var(--impulse, 0%);
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    background: var(--color-blue);
+    border-radius: 50%;
+    opacity: var(--impulse-opacity, 0);
+  }
+  .email-field:after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: #d7e9ca;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-morpho);
+  }
+  .email-field:focus-within:after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .magnetic {
+    translate: none !important;
+  }
+  .original-butterfly {
+    transform: none !important;
+  }
+}

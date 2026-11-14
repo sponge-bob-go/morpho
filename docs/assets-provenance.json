@@ -1,0 +1,17 @@
+{
+  "generator": "built-in image_gen",
+  "date": "2026-11-14",
+  "original_butterfly": "public/assets/art/morpho-butterfly-cutout.webp (original project asset)",
+  "images": [
+    {
+      "asset": "public/assets/art/morpho-valley.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: full-bleed cinematic website landscape background for Morpho, a market research product with a blue butterfly mascot. Create a single ultra-wide landscape photograph, aspect ratio about 16:9, no text or UI. The scene is an atmospheric natural valley at early morning, viewed from an elevated ridge: huge pale blue-green sky with realistic soft layered clouds fills the upper 65 percent, a delicate distant horizon of hazy rolling hills and a few forest ridges in the lower 35 percent. Darker natural foliage and forest canopy along the very bottom edge add depth. Pale warm ivory sunlight blends into cool sage and misty steel blue. Rich photographic detail, restrained filmic color, delicate natural haze, premium outdoor editorial photography. Upper left and center sky remain quiet with usable negative space for dark headline text. The scenery must feel spacious, serene and real, not fantasy art, not a flat gradient. No people, buildings, mountains with dramatic snow, coins, butterflies, logos, watermarks, text, interface or artificial effects. This will be used as a real landscape behind a clean large headline and a product terminal, like an airy landscape-led technology website."
+    },
+    {
+      "asset": "public/assets/art/morpho-painted-valley.webp",
+      "prompt": "Use case: illustration-story. Asset type: an original panoramic natural landscape for the lower section of a refined research website. Make a single wide 16:9 landscape painting, no typography. A serene cloud-filled valley with pale limestone cliffs on the far left, soft green distant ridges and deep olive woodland at the bottom right, viewed from a clearing. Big luminous ivory clouds and pale powder-blue sky fill the upper half. Subtle warm linen and sage palette, dusty blue atmospheric perspective, delicately painted trees, natural asymmetric composition. Traditional fine-art landscape, softly brushed oil on canvas with restrained visible brushwork and very fine texture, thoughtful museum-quality detail, calm but spacious. This must be a complete beautiful landscape with convincing depth, not a flat gradient or a pattern. Keep center sky open so a blue butterfly can be overlaid later by website code. No butterflies, symbols, buildings, people, text, logos, interface, coins, planets, fantasy effects, or frames."
+    }
+  ],
+  "delivery": "Production uses RGB WebP exports at quality 88. PNG originals and legacy files are archived outside the project. Reference images were reviewed for composition and not copied as production assets.",
+  "botanicals": "Four existing project illustrations: botanical-fern, botanical-magnolia, botanical-flax, botanical-branch. WebP assets preserved from the original project."
+}

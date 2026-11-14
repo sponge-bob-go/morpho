@@ -1,0 +1,102 @@
+{
+  "ru": [
+    {
+      "context": "Market discovery",
+      "title": "Заметить изменение —<br>ещё не значит понять его.",
+      "description": "У FERN вырос объём. Это повод начать исследование: выяснить, кто создаёт активность и сопровождается ли она изменением ликвидности.",
+      "head": "FERN / наблюдение",
+      "rows": [
+        ["Объём за 24 часа", "$1.28M"],
+        ["Изменение объёма", "+86.4%"],
+        ["Ликвидность", "$284.6K"]
+      ],
+      "note": "Всплеск активности обнаружен. Причина и устойчивость пока не установлены."
+    },
+    {
+      "context": "Analytical engine",
+      "title": "За цифрами<br>должны стоять расчёты.",
+      "description": "Аналитический модуль сопоставляет объёмы, ликвидность и активность кошельков. Агент получает эти расчёты через MCP и рассматривает их вместе с новостями.",
+      "head": "morpho.analyze_token",
+      "rows": [
+        ["Рыночные данные", "Сопоставлены"],
+        ["Активность кошельков", "Проверена"],
+        ["Новостной контекст", "Добавлен"]
+      ],
+      "note": "Иллюстрация: объём растёт быстрее ликвидности. Это наблюдение требует дополнительной проверки."
+    },
+    {
+      "context": "Agent workspace",
+      "title": "Искать подтверждения.<br>Замечать противоречия.",
+      "description": "Агент проверяет гипотезу об устойчивом спросе: какие факты её поддерживают и чего недостаточно для уверенного вывода.",
+      "head": "Проверка гипотезы",
+      "rows": [
+        ["Рост активности", "Поддерживает гипотезу"],
+        ["Глубина ликвидности", "Требует внимания"],
+        ["Независимые подтверждения", "Недостаточно данных"]
+      ],
+      "note": "Вывод агента: рост объёма виден, но устойчивость спроса не подтверждена. Аргументы важнее уверенного тона."
+    },
+    {
+      "context": "Live thesis monitor",
+      "title": "Рынок меняется.<br>Аргументы — тоже.",
+      "description": "Гипотеза остаётся под наблюдением. Новые данные показывают, что изменилось и когда стоит вернуться к исходным предположениям.",
+      "head": "FERN / thesis monitor",
+      "rows": [
+        ["Объём", "Наблюдение"],
+        ["Ликвидность", "Наблюдение"],
+        ["Кошельки и новости", "Наблюдение"]
+      ],
+      "note": "4 фактора под наблюдением. Изменение исходных данных — повод пересмотреть гипотезу, а не автоматическое решение."
+    }
+  ],
+  "en": [
+    {
+      "context": "Market discovery",
+      "title": "Noticing a change<br>is just the beginning.",
+      "description": "FERN’s volume has increased. Start by investigating who is driving the activity and whether liquidity is changing alongside it.",
+      "head": "FERN / observation",
+      "rows": [
+        ["24-hour volume", "$1.28M"],
+        ["Volume change", "+86.4%"],
+        ["Liquidity", "$284.6K"]
+      ],
+      "note": "An activity spike has been identified. Its cause and persistence are not yet established."
+    },
+    {
+      "context": "Analytical engine",
+      "title": "Behind every number,<br>a calculation.",
+      "description": "The analytical engine compares volume, liquidity and wallet activity. The agent retrieves these calculations through MCP and reviews them alongside the news.",
+      "head": "morpho.analyze_token",
+      "rows": [
+        ["Market data", "Compared"],
+        ["Wallet activity", "Reviewed"],
+        ["News context", "Added"]
+      ],
+      "note": "Illustration: volume is growing faster than liquidity. This observation needs further investigation."
+    },
+    {
+      "context": "Agent workspace",
+      "title": "Look for support.<br>Notice contradictions.",
+      "description": "The agent tests the sustained-demand thesis: which facts support it, and what is still missing for a confident conclusion.",
+      "head": "Thesis validation",
+      "rows": [
+        ["Growing activity", "Supports the thesis"],
+        ["Liquidity depth", "Needs attention"],
+        ["Independent evidence", "Insufficient data"]
+      ],
+      "note": "Agent conclusion: volume growth is visible, but sustained demand is not established. Evidence matters more than a confident tone."
+    },
+    {
+      "context": "Live thesis monitor",
+      "title": "Markets change.<br>So does the evidence.",
+      "description": "The thesis remains under observation. New data reveals what has changed and when to revisit the initial assumptions.",
+      "head": "FERN / thesis monitor",
+      "rows": [
+        ["Volume", "Monitoring"],
+        ["Liquidity", "Monitoring"],
+        ["Wallets and news", "Monitoring"]
+      ],
+      "note": "4 factors being monitored. Changing evidence is a reason to revisit the thesis, not an automatic decision."
+    }
+  ]
+}

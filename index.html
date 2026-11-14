@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f1eee5" />
+    <meta
+      name="description"
+      content="Morpho: Solana market research, analytics and AI agents in one workspace."
+    />
+    <title>Morpho</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/assets/art/morpho-valley.webp" fetchpriority="high" />
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <noscript>
+      <style>
+        [data-tablist],
+        [data-next-step],
+        [data-explore],
+        [data-menu-control],
+        [data-language-control] {
+          display: none !important;
+        }
+        @media (max-width: 850px) {
+          [data-mobile-nav] {
+            display: flex !important;
+            flex-flow: row wrap;
+            border: 0;
+            background: transparent;
+            top: 82px;
+            padding: 0;
+            font-size: 11px;
+            gap: 0 18px;
+          }
+        }
+      </style>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

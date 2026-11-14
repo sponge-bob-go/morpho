@@ -1,0 +1,35 @@
+{
+  "FERN": {
+    "ru": [
+      "Объём растёт. Устойчив ли спрос?",
+      "Объём вырос, но ликвидность не успевает за активностью. Для подтверждения устойчивого спроса нужны дополнительные данные о независимых покупателях."
+    ],
+    "en": [
+      "Volume is rising. Is demand sustained?",
+      "Volume has increased, but liquidity is not keeping pace. More evidence about independent buyers is needed to establish sustained demand."
+    ],
+    "points": "M0 125 60 115 120 100 180 110 240 80 300 65 360 74 420 35 480 49 540 26 600 32 640 12"
+  },
+  "MOSS": {
+    "ru": [
+      "Кто стоит за активностью кошельков?",
+      "Активность сосредоточена в небольшой группе кошельков. Связь между ними ещё не установлена: без проверки переводов нельзя считать их независимыми участниками."
+    ],
+    "en": [
+      "Who is behind the wallet activity?",
+      "Activity is concentrated in a small wallet group. Their connections are not established: transfer analysis is needed before treating them as independent participants."
+    ],
+    "points": "M0 110 60 108 120 70 180 75 240 30 300 40 360 90 420 66 480 85 540 65 600 55 640 60"
+  },
+  "GROVE": {
+    "ru": [
+      "Как изменение ликвидности влияет на гипотезу?",
+      "Ликвидность увеличилась, но объём остался близок к прежнему уровню. Более глубокий рынок сам по себе не подтверждает новый спрос. Проверьте происхождение ликвидности."
+    ],
+    "en": [
+      "How does liquidity change the thesis?",
+      "Liquidity increased while volume remained near its previous level. A deeper market alone does not establish new demand. Investigate where the liquidity came from."
+    ],
+    "points": "M0 80 60 76 120 83 180 72 240 81 300 66 360 72 420 61 480 68 540 55 600 60 640 52"
+  }
+}

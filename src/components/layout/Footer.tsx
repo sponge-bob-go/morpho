@@ -12,7 +12,7 @@ export function Footer() {
     { href: '#features', label: t('navFeatures') },
     { href: '#research', label: t('navHow') },
     { href: '#agents', label: t('navAgents') },
-    { href: '/app.html', label: t('openApp') },
+    { href: './app.html', label: t('openApp') },
   ];
   return (
     <footer

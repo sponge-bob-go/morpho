@@ -119,7 +119,7 @@ export function Header() {
     { href: '#features', label: t('navFeatures') },
     { href: '#research', label: t('navHow') },
     { href: '#agents', label: t('navAgents') },
-    { href: '/app.html', label: language === 'ru' ? 'Приложение' : 'App' },
+    { href: './app.html', label: language === 'ru' ? 'Приложение' : 'App' },
   ];
   return (
     <header

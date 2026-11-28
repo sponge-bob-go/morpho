@@ -1,4 +1,4 @@
-const art = '/assets/art/';
+const art = `${import.meta.env.BASE_URL}assets/art/`;
 
 export const artwork = {
   wingLeft: `${art}morpho-wing-left.webp`,

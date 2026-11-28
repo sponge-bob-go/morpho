@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  // Relative paths so the build also opens from disk inside the Electron shell.
+  base: './',
   plugins: [react(), tailwindcss()],
   // Two pages: the landing site (prerendered) and the desktop-style workspace app.
   build: { rollupOptions: { input: { main: 'index.html', app: 'app.html' } } },

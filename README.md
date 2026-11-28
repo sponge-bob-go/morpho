@@ -19,6 +19,17 @@ npm run dev
 
 Сайт: http://127.0.0.1:4173, приложение: http://127.0.0.1:4173/app.html. Порт фиксирован в `vite.config.ts`.
 
+## Десктопное приложение (Windows)
+
+```sh
+npm run desktop       # открыть Morpho Workspace в окне Electron
+npm run desktop:win   # собрать release/Morpho Workspace-<версия>-win.zip
+```
+
+Архив распакуйте и запустите `Morpho Workspace.exe`. Сборка без подписи кода, поэтому
+Windows SmartScreen может предупредить при первом запуске. На GitHub ту же сборку
+делает workflow «Desktop build (Windows)» (вкладка Actions → Run workflow).
+
 ## Сборка и проверки
 
 ```sh

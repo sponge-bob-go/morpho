@@ -1,0 +1,23 @@
+name: Desktop build (Windows)
+
+# Builds Morpho Workspace for Windows and attaches the zip to the run.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morpho-workspace-windows
+          path: release/*.zip

@@ -205,7 +205,7 @@ export function WorkspaceApp() {
         group: 'Действия',
         label: 'Открыть сайт Morpho',
         icon: <Globe size={15} strokeWidth={1.75} />,
-        run: () => (window.location.href = '/'),
+        run: () => (window.location.href = './index.html'),
       },
       ...views.map((entry) => ({
         id: `view-${entry.id}`,

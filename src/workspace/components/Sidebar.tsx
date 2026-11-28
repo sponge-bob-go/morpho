@@ -202,7 +202,7 @@ export function Sidebar({
           </span>
           <span className="text-[13px] font-medium">Вы</span>
           <a
-            href="/"
+            href="./index.html"
             className="ml-auto rounded-md px-2 py-1 text-[12px] text-ws-ink-3 hover:bg-ws-hover hover:text-ws-ink"
           >
             Сайт

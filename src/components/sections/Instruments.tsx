@@ -139,7 +139,9 @@ export function Instruments({ onExplore }: { onExplore: (step: number) => void }
                     reversed && 'md:col-start-2 md:row-start-1',
                   )}
                 >
-                  <div className={cn('flex items-center gap-3 font-mono text-[12px]', variant.muted)}>
+                  <div
+                    className={cn('flex items-center gap-3 font-mono text-[12px]', variant.muted)}
+                  >
                     <span>{String(index + 1).padStart(2, '0')}</span>
                     <span className="h-px w-8 bg-current opacity-40" />
                     <span>{instrument.name}</span>

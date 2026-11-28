@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Two pages: the landing site (prerendered) and the desktop-style workspace app.
+  build: { rollupOptions: { input: { main: 'index.html', app: 'app.html' } } },
   server: { host: '127.0.0.1', port: 4173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
 });

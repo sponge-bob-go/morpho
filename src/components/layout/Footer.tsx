@@ -34,7 +34,10 @@ export function Footer() {
           </nav>
           <div className="text-[13px] leading-[1.6] text-terminal-ink/55 sm:text-right">
             <p>{t('footerNote')}</p>
-            <a href="#main" className="mt-4 inline-block py-2 text-terminal-ink/80 hover:text-pollen-soft">
+            <a
+              href="#main"
+              className="mt-4 inline-block py-2 text-terminal-ink/80 hover:text-pollen-soft"
+            >
               {t('backTop')}
             </a>
           </div>

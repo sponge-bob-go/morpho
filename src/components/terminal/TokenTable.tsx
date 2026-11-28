@@ -72,7 +72,10 @@ export function TokenTable({
                   <span
                     aria-hidden="true"
                     className="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-medium text-terminal transition-transform duration-300 group-hover:-translate-y-0.5"
-                    style={{ background: token.hue, boxShadow: active ? `0 0 16px ${token.hue}88` : undefined }}
+                    style={{
+                      background: token.hue,
+                      boxShadow: active ? `0 0 16px ${token.hue}88` : undefined,
+                    }}
                   >
                     {token.id[0]}
                   </span>

@@ -15,7 +15,11 @@ export function ValleyParallax() {
     () => {
       const media = gsap.matchMedia();
       media.add(
-        { motion: '(prefers-reduced-motion: no-preference)', desktop: '(min-width: 851px)', fine: '(hover: hover) and (pointer: fine)' },
+        {
+          motion: '(prefers-reduced-motion: no-preference)',
+          desktop: '(min-width: 851px)',
+          fine: '(hover: hover) and (pointer: fine)',
+        },
         (context) => {
           const { motion, desktop, fine } = context.conditions ?? {};
           if (!motion) return;
@@ -26,9 +30,23 @@ export function ValleyParallax() {
             end: 'bottom top',
             scrub: 1.1,
           };
-          gsap.to('[data-plane="sky"]', { y: -70 * depth, scale: 1.05, ease: 'none', scrollTrigger: scroll });
-          gsap.to('[data-plane="hills"]', { y: -170 * depth, ease: 'none', scrollTrigger: { ...scroll } });
-          gsap.to('[data-plane="canopy"]', { y: -380 * depth, scale: 1.06, ease: 'none', scrollTrigger: { ...scroll } });
+          gsap.to('[data-plane="sky"]', {
+            y: -70 * depth,
+            scale: 1.05,
+            ease: 'none',
+            scrollTrigger: scroll,
+          });
+          gsap.to('[data-plane="hills"]', {
+            y: -170 * depth,
+            ease: 'none',
+            scrollTrigger: { ...scroll },
+          });
+          gsap.to('[data-plane="canopy"]', {
+            y: -380 * depth,
+            scale: 1.06,
+            ease: 'none',
+            scrollTrigger: { ...scroll },
+          });
           if (!fine || !desktop) return;
           const planes = (['sky', 'hills', 'canopy'] as const).map((name, index) => {
             const node = root.current?.querySelector(`[data-plane-inner="${name}"]`);
@@ -87,7 +105,10 @@ export function ValleyParallax() {
             />
           </div>
         </div>
-        <div data-plane="canopy" className="absolute inset-x-0 top-[69.93%] h-[30.07%] origin-bottom">
+        <div
+          data-plane="canopy"
+          className="absolute inset-x-0 top-[69.93%] h-[30.07%] origin-bottom"
+        >
           <div data-plane-inner="canopy" className="absolute -inset-x-[2.5%] inset-y-0">
             <img
               src={artwork.valleyCanopy}

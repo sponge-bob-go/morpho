@@ -70,7 +70,13 @@ export function AgentWorkflow() {
             <circle cx={280} cy={263} r={120} fill="url(#hub-glow)" data-motion="hub-glow" />
             {connections.map((path) => (
               <g key={path}>
-                <path d={path} fill="none" stroke="#ffffff1f" strokeWidth={1.2} data-motion="diagram-line" />
+                <path
+                  d={path}
+                  fill="none"
+                  stroke="#ffffff1f"
+                  strokeWidth={1.2}
+                  data-motion="diagram-line"
+                />
                 <path
                   d={path}
                   fill="none"
@@ -89,7 +95,9 @@ export function AgentWorkflow() {
             data-motion="diagram-node"
             className="glass-dark absolute top-0 left-1/2 w-[86%] -translate-x-1/2 rounded-[22px] px-4 py-3 text-center sm:px-5 sm:py-4"
           >
-            <span className="hidden text-[12px] text-terminal-ink/55 sm:inline">{t('diagramTask')}</span>
+            <span className="hidden text-[12px] text-terminal-ink/55 sm:inline">
+              {t('diagramTask')}
+            </span>
             <p className="mt-1.5 font-serif text-[clamp(19px,4.4vw,26px)] leading-[1.2] italic">
               <RichText text={t('diagramQuestion')} />
             </p>

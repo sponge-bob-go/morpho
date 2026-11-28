@@ -1,0 +1,97 @@
+/* Workspace shell: everything here is about density, calm contrast and keyboard focus. */
+.workspace-body {
+  background: var(--color-app);
+  color: var(--color-app-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  scrollbar-color: #ffffff1c transparent;
+  scrollbar-width: thin;
+}
+.workspace-body ::selection {
+  background: #f4c3624d;
+  color: #fff;
+}
+.workspace-body :is(input, textarea):focus-visible {
+  outline: none;
+}
+.workspace-body :focus-visible {
+  outline: 1.5px solid #f4c362aa;
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+/* Electron-style draggable titlebar region (inert in the browser demo). */
+.drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid #ffffff17;
+  background: #ffffff08;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-app-muted);
+}
+.row[aria-selected='true'] {
+  background: #ffffff0d;
+  box-shadow: inset 2px 0 0 var(--color-pollen);
+}
+.row:hover {
+  background: #ffffff08;
+}
+.palette-backdrop {
+  background: #04070680;
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.16s ease-out;
+}
+.palette-panel {
+  animation: palette-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow:
+    0 0 0 1px #ffffff14,
+    0 40px 120px -20px #000000cc,
+    0 0 80px -30px #f4c36233;
+}
+.app-glow {
+  background:
+    radial-gradient(60% 50% at 70% 0%, #f4c3620d, transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, #8cc0ff0a, transparent 70%);
+}
+.thinking span {
+  animation: blink 1.2s infinite both;
+}
+.thinking span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.thinking span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}

@@ -21,16 +21,41 @@ function Signals() {
       {field.map((dot, index) => (
         <circle key={index} cx={dot.x} cy={dot.y} r={dot.r} fill="#e5ede2" opacity={0.18} />
       ))}
-      <circle cx={focus.x} cy={focus.y} r={34} fill="none" stroke="#f4c36255" strokeDasharray="2 5" />
+      <circle
+        cx={focus.x}
+        cy={focus.y}
+        r={34}
+        fill="none"
+        stroke="#f4c36255"
+        strokeDasharray="2 5"
+      />
       <circle cx={focus.x} cy={focus.y} r={14} fill="none" stroke="#f4c362" strokeOpacity={0.6}>
         <animate attributeName="r" values="8;26" dur="2.4s" repeatCount="indefinite" />
         <animate attributeName="opacity" values="1;0" dur="2.4s" repeatCount="indefinite" />
       </circle>
-      <circle cx={focus.x} cy={focus.y} r={5} fill="#ffe6ad" className="drop-shadow-[0_0_8px_#f4c362]" />
-      <text x={focus.x + 44} y={focus.y - 8} fill="#ffe6ad" fontSize={12} fontFamily="JetBrains Mono">
+      <circle
+        cx={focus.x}
+        cy={focus.y}
+        r={5}
+        fill="#ffe6ad"
+        className="drop-shadow-[0_0_8px_#f4c362]"
+      />
+      <text
+        x={focus.x + 44}
+        y={focus.y - 8}
+        fill="#ffe6ad"
+        fontSize={12}
+        fontFamily="JetBrains Mono"
+      >
         FERN
       </text>
-      <text x={focus.x + 44} y={focus.y + 10} fill="#f4c362" fontSize={11} fontFamily="JetBrains Mono">
+      <text
+        x={focus.x + 44}
+        y={focus.y + 10}
+        fill="#f4c362"
+        fontSize={11}
+        fontFamily="JetBrains Mono"
+      >
         +86.4%
       </text>
     </>
@@ -48,9 +73,28 @@ function Divergence({ label }: { label: string }) {
         opacity={0.12}
       />
       <path d={liquidity} fill="none" stroke="#8cc0ff" strokeWidth={1.8} strokeDasharray="5 5" />
-      <path d={volume} fill="none" stroke="#f4c362" strokeWidth={2.2} className="drop-shadow-[0_0_6px_#f4c36299]" />
-      <line x1={focus.x} x2={focus.x} y1={focus.y} y2={170} stroke="#ffe6ad" strokeDasharray="2 4" />
-      <circle cx={focus.x} cy={focus.y} r={5} fill="#ffe6ad" className="drop-shadow-[0_0_8px_#f4c362]" />
+      <path
+        d={volume}
+        fill="none"
+        stroke="#f4c362"
+        strokeWidth={2.2}
+        className="drop-shadow-[0_0_6px_#f4c36299]"
+      />
+      <line
+        x1={focus.x}
+        x2={focus.x}
+        y1={focus.y}
+        y2={170}
+        stroke="#ffe6ad"
+        strokeDasharray="2 4"
+      />
+      <circle
+        cx={focus.x}
+        cy={focus.y}
+        r={5}
+        fill="#ffe6ad"
+        className="drop-shadow-[0_0_8px_#f4c362]"
+      />
       <circle cx={focus.x} cy={170} r={3.5} fill="#8cc0ff" />
       <text x={focus.x - 10} y={136} textAnchor="end" fill="#ffe6ad" fontSize={11}>
         {label}
@@ -76,10 +120,24 @@ function Balance({ rows, doubt, support }: { rows: string[][]; doubt: string; su
         const y = 50 + index * 58;
         return (
           <g key={label}>
-            <text x={weight > 0 ? 228 : 252} y={y - 8} textAnchor={weight > 0 ? 'end' : 'start'} fill="#e5ede2" fontSize={11.5}>
+            <text
+              x={weight > 0 ? 228 : 252}
+              y={y - 8}
+              textAnchor={weight > 0 ? 'end' : 'start'}
+              fill="#e5ede2"
+              fontSize={11.5}
+            >
               {label}
             </text>
-            <rect x={240} y={y} width={200} height={10} rx={5} fill="#ffffff0d" transform={weight < 0 ? 'translate(-200 0)' : undefined} />
+            <rect
+              x={240}
+              y={y}
+              width={200}
+              height={10}
+              rx={5}
+              fill="#ffffff0d"
+              transform={weight < 0 ? 'translate(-200 0)' : undefined}
+            />
             <rect
               x={weight > 0 ? 240 : 240 - width}
               y={y}
@@ -92,7 +150,13 @@ function Balance({ rows, doubt, support }: { rows: string[][]; doubt: string; su
           </g>
         );
       })}
-      <circle cx={240 + 0.78 * 200} cy={55} r={5} fill="#ffe6ad" className="drop-shadow-[0_0_8px_#f4c362]" />
+      <circle
+        cx={240 + 0.78 * 200}
+        cy={55}
+        r={5}
+        fill="#ffe6ad"
+        className="drop-shadow-[0_0_8px_#f4c362]"
+      />
     </>
   );
 }
@@ -155,11 +219,20 @@ export function StageVisual({ step }: { step: number }) {
         ];
   return (
     <figure className="m-0">
-      <svg viewBox="0 0 480 240" role="img" aria-label={captions[step]} className="block h-auto w-full overflow-visible">
+      <svg
+        viewBox="0 0 480 240"
+        role="img"
+        aria-label={captions[step]}
+        className="block h-auto w-full overflow-visible"
+      >
         {step === 0 && <Signals />}
         {step === 1 && <Divergence label={t('visualDivergence')} />}
-        {step === 2 && <Balance rows={steps[2].rows} doubt={t('visualDoubt')} support={t('visualSupport')} />}
-        {step === 3 && <Watch rows={steps[3].rows} revisit={t('visualRevisit')} now={t('visualNow')} />}
+        {step === 2 && (
+          <Balance rows={steps[2].rows} doubt={t('visualDoubt')} support={t('visualSupport')} />
+        )}
+        {step === 3 && (
+          <Watch rows={steps[3].rows} revisit={t('visualRevisit')} now={t('visualNow')} />
+        )}
       </svg>
       <figcaption className="mt-3 text-[11px] text-terminal-muted">{captions[step]}</figcaption>
     </figure>

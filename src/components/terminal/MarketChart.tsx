@@ -131,7 +131,12 @@ export function MarketChart({ token, points }: { token: string; points: string }
                 vectorEffect="non-scaling-stroke"
                 className="drop-shadow-[0_0_6px_#f4c362]"
               >
-                <animateMotion dur="3.9s" begin={`${delay}s`} repeatCount="indefinite" path={points} />
+                <animateMotion
+                  dur="3.9s"
+                  begin={`${delay}s`}
+                  repeatCount="indefinite"
+                  path={points}
+                />
               </path>
             ))}
         </svg>

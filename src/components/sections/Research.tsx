@@ -81,7 +81,10 @@ export function Research({ selected, onSelect, sectionRef }: Props) {
 
         <div className="relative mt-14 sm:mt-20">
           {/* The path of the investigation: a stem that grows to the current stage. */}
-          <div aria-hidden="true" className="absolute inset-x-0 top-[30px] hidden h-px bg-ink/15 sm:block">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-[30px] hidden h-px bg-ink/15 sm:block"
+          >
             <div
               className="h-full origin-left bg-gradient-to-r from-morpho via-pollen to-pollen transition-transform duration-700 ease-(--ease-morpho)"
               style={{ transform: `scaleX(${progress})` }}
@@ -117,7 +120,9 @@ export function Research({ selected, onSelect, sectionRef }: Props) {
                   onKeyDown={keydown}
                   className={cn(
                     'group flex flex-col items-start gap-1 rounded-2xl px-4 py-3 text-left transition-colors sm:items-center sm:rounded-none sm:px-2 sm:pt-12 sm:pb-2 sm:text-center',
-                    active ? 'bg-ink text-cream sm:bg-transparent sm:text-ink' : 'text-ink/55 hover:text-ink',
+                    active
+                      ? 'bg-ink text-cream sm:bg-transparent sm:text-ink'
+                      : 'text-ink/55 hover:text-ink',
                     'max-sm:border max-sm:border-ink/10',
                   )}
                 >
@@ -171,53 +176,56 @@ export function Research({ selected, onSelect, sectionRef }: Props) {
             </button>
           </div>
           <div className="relative">
-          <span
-            data-butterfly-anchor="research"
-            data-scale="0.34"
-            data-scale-mobile="0.42"
-            data-focus="0.45"
-            data-side="1"
-            aria-hidden="true"
-            className="absolute -top-3 right-16 size-px"
-          />
-          <div
-            ref={lens}
-            data-testid="research-evidence"
-            aria-live="polite"
-            className="grain relative overflow-hidden rounded-[28px] bg-terminal p-5 text-terminal-ink shadow-[0_50px_90px_-50px_#0c1512cc] sm:p-7"
-          >
-            <div
+            <span
+              data-butterfly-anchor="research"
+              data-scale="0.34"
+              data-scale-mobile="0.42"
+              data-focus="0.45"
+              data-side="1"
               aria-hidden="true"
-              className="glow-orb pointer-events-none absolute -top-24 -right-20 size-[380px]"
-              style={{ '--orb': '#f4c36233' } as CSSProperties}
+              className="absolute -top-3 right-16 size-px"
             />
-            <div className="relative z-10 flex items-center justify-between gap-3 text-[14px]">
-              <strong className="font-medium">{step.head}</strong>
-              <small className="rounded-full border border-terminal-line px-2.5 py-0.5 font-mono text-[10.5px] whitespace-nowrap text-terminal-muted">
-                {t('demoSolana')}
-              </small>
+            <div
+              ref={lens}
+              data-testid="research-evidence"
+              aria-live="polite"
+              className="grain relative overflow-hidden rounded-[28px] bg-terminal p-5 text-terminal-ink shadow-[0_50px_90px_-50px_#0c1512cc] sm:p-7"
+            >
+              <div
+                aria-hidden="true"
+                className="glow-orb pointer-events-none absolute -top-24 -right-20 size-[380px]"
+                style={{ '--orb': '#f4c36233' } as CSSProperties}
+              />
+              <div className="relative z-10 flex items-center justify-between gap-3 text-[14px]">
+                <strong className="font-medium">{step.head}</strong>
+                <small className="rounded-full border border-terminal-line px-2.5 py-0.5 font-mono text-[10.5px] whitespace-nowrap text-terminal-muted">
+                  {t('demoSolana')}
+                </small>
+              </div>
+              <div className="relative z-10 mt-5 overflow-hidden rounded-2xl border border-terminal-line bg-white/[0.02] p-4">
+                {!reduced && selected === 0 && (
+                  <div
+                    aria-hidden="true"
+                    className="scan-beam pointer-events-none absolute inset-0"
+                  />
+                )}
+                <StageVisual step={selected} />
+              </div>
+              <dl className="relative z-10 mt-4">
+                {step.rows.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex justify-between gap-4 border-b border-terminal-line py-3 text-[13px]"
+                  >
+                    <dt className="text-terminal-ink/75">{label}</dt>
+                    <dd className="text-right font-medium text-pollen-soft">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="relative z-10 mt-4 text-[13px] leading-[1.7] text-terminal-ink/65">
+                {step.note}
+              </p>
             </div>
-            <div className="relative z-10 mt-5 overflow-hidden rounded-2xl border border-terminal-line bg-white/[0.02] p-4">
-              {!reduced && selected === 0 && (
-                <div aria-hidden="true" className="scan-beam pointer-events-none absolute inset-0" />
-              )}
-              <StageVisual step={selected} />
-            </div>
-            <dl className="relative z-10 mt-4">
-              {step.rows.map(([label, value]) => (
-                <div
-                  key={label}
-                  className="flex justify-between gap-4 border-b border-terminal-line py-3 text-[13px]"
-                >
-                  <dt className="text-terminal-ink/75">{label}</dt>
-                  <dd className="text-right font-medium text-pollen-soft">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="relative z-10 mt-4 text-[13px] leading-[1.7] text-terminal-ink/65">
-              {step.note}
-            </p>
-          </div>
           </div>
         </div>
       </Container>

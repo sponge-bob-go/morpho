@@ -55,10 +55,16 @@ export function Hero() {
               </span>,
             ])}
           </h1>
-          <p data-intro="rise" className="mt-8 max-w-[520px] text-[17px] leading-[1.6] text-ink/80 sm:text-[19px]">
+          <p
+            data-intro="rise"
+            className="mt-8 max-w-[520px] text-[17px] leading-[1.6] text-ink/80 sm:text-[19px]"
+          >
             {t('heroDescription')}
           </p>
-          <div data-intro="rise" className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <div
+            data-intro="rise"
+            className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center"
+          >
             <ButtonLink href="#access">{t('getAccess')}</ButtonLink>
             <GlassLink href="#workspace">{t('seeHow')}</GlassLink>
           </div>
@@ -103,7 +109,10 @@ export function Hero() {
           className="absolute top-[64%] right-[18%] size-px sm:top-[150px] sm:right-[14%] md:top-[28%] md:right-[16%]"
         />
 
-        <div data-intro="rise" className="relative z-10 mt-auto grid gap-x-8 gap-y-3 pt-14 text-[14px] text-ink/75 sm:grid-cols-3 md:max-w-[760px]">
+        <div
+          data-intro="rise"
+          className="relative z-10 mt-auto grid gap-x-8 gap-y-3 pt-14 text-[14px] text-ink/75 sm:grid-cols-3 md:max-w-[760px]"
+        >
           {[t('principleData'), t('principleContext'), t('principleReason')].map((item) => (
             <div key={item} className="flex items-center gap-3 border-t border-ink/15 pt-3">
               <span className="size-1.5 rounded-full bg-ink/40" aria-hidden="true" />

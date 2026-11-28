@@ -108,8 +108,16 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>, language: La
             const next = cards[index + 1];
             if (!desktop || !next) return;
             const recede = scrub(next, 'top bottom', 'top 20%', 0.6);
-            gsap.to(scene.querySelector('[data-card]'), { scale: 0.93, ease: 'none', scrollTrigger: recede });
-            gsap.to(scene.querySelector('[data-dim]'), { opacity: 0.28, ease: 'none', scrollTrigger: { ...recede } });
+            gsap.to(scene.querySelector('[data-card]'), {
+              scale: 0.93,
+              ease: 'none',
+              scrollTrigger: recede,
+            });
+            gsap.to(scene.querySelector('[data-dim]'), {
+              opacity: 0.28,
+              ease: 'none',
+              scrollTrigger: { ...recede },
+            });
           });
 
           // Agent constellation: connections draw in, nodes arrive.
@@ -119,7 +127,9 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>, language: La
             gsap.set(line, { strokeDasharray: length });
           });
           gsap
-            .timeline({ scrollTrigger: scrub('[data-scene="agent-diagram"]', 'top 85%', 'center 55%', 0.8) })
+            .timeline({
+              scrollTrigger: scrub('[data-scene="agent-diagram"]', 'top 85%', 'center 55%', 0.8),
+            })
             .fromTo(
               lines,
               { strokeDashoffset: (_, target: SVGPathElement) => target.getTotalLength() },
@@ -131,7 +141,12 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>, language: La
               { opacity: 1, y: 0, stagger: 0.1, duration: 0.6 },
               0,
             )
-            .fromTo('[data-motion="hub-glow"]', { scale: 0.4, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 1 }, 0.3);
+            .fromTo(
+              '[data-motion="hub-glow"]',
+              { scale: 0.4, opacity: 0, transformOrigin: '50% 50%' },
+              { scale: 1, opacity: 1, duration: 1 },
+              0.3,
+            );
 
           // Finale: the glow gathers as the reader arrives.
           gsap.fromTo(

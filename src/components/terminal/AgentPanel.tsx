@@ -26,14 +26,17 @@ function useAgentPlayback(key: string, answer: string, reduced: boolean) {
       timers.push(window.setTimeout(() => setStep(index + 1), 260 + index * 320)),
     );
     let position = 0;
-    const start = window.setTimeout(() => {
-      const interval = window.setInterval(() => {
-        position = Math.min(answer.length, position + 3);
-        setTyped(position);
-        if (position >= answer.length) window.clearInterval(interval);
-      }, 16);
-      timers.push(interval);
-    }, 260 + calls.length * 320);
+    const start = window.setTimeout(
+      () => {
+        const interval = window.setInterval(() => {
+          position = Math.min(answer.length, position + 3);
+          setTyped(position);
+          if (position >= answer.length) window.clearInterval(interval);
+        }, 16);
+        timers.push(interval);
+      },
+      260 + calls.length * 320,
+    );
     timers.push(start);
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [key, reduced, answer]);

@@ -96,6 +96,16 @@
   --color-terminal-muted: #8fa497;
   --color-terminal-line: #ffffff17;
 
+  /* Workspace app (dark, dense, keyboard-first) */
+  --color-app: #0a0e0c;
+  --color-app-panel: #0e1311;
+  --color-app-raised: #141a17;
+  --color-app-hover: #ffffff0b;
+  --color-app-line: #ffffff12;
+  --color-app-ink: #e3e9e2;
+  --color-app-muted: #8b958d;
+  --color-app-faint: #5c675f;
+
   --spacing-gutter: clamp(20px, 5vw, 80px);
   --breakpoint-sm: 37.5rem;
   --breakpoint-md: 53.1875rem;
@@ -190,11 +200,7 @@
     position: absolute;
     inset: -1px;
     z-index: -1;
-    background: radial-gradient(
-      120px 60px at var(--glow-x, 80%) 120%,
-      #f4c36266,
-      transparent 70%
-    );
+    background: radial-gradient(120px 60px at var(--glow-x, 80%) 120%, #f4c36266, transparent 70%);
     opacity: 0.55;
     transition: opacity 0.4s;
   }
@@ -221,8 +227,8 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: linear-gradient(105deg, transparent 35%, #fff6dc33 50%, transparent 65%) -120% 0 / 220%
-      100% no-repeat;
+    background: linear-gradient(105deg, transparent 35%, #fff6dc33 50%, transparent 65%) -120% 0 /
+      220% 100% no-repeat;
     transition: background-position 0.9s var(--ease-morpho);
   }
   .btn-primary:hover:after {
@@ -533,7 +539,13 @@
     animation: flow 1.6s linear infinite;
   }
   .scan-beam {
-    background: linear-gradient(90deg, transparent 42%, #f4c36214 48%, #ffe6ad30 50%, transparent 54%);
+    background: linear-gradient(
+      90deg,
+      transparent 42%,
+      #f4c36214 48%,
+      #ffe6ad30 50%,
+      transparent 54%
+    );
     animation: scan 4.5s ease-in-out infinite;
   }
 

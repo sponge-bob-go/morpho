@@ -39,7 +39,11 @@ export function Terminal() {
     >
       <Container>
         <div className="grid items-end gap-6 pb-12 text-terminal-ink md:grid-cols-[1.2fr_1fr] md:pb-16">
-          <h2 id="workspace-title" className="t-heading" aria-label={plainText(t('workspaceTitle'))}>
+          <h2
+            id="workspace-title"
+            className="t-heading"
+            aria-label={plainText(t('workspaceTitle'))}
+          >
             <RichText text={t('workspaceTitle')} />
           </h2>
           <p className="max-w-[440px] text-[16px] leading-[1.65] text-terminal-ink/70 md:justify-self-end">
@@ -69,7 +73,11 @@ export function Terminal() {
               <div className="flex h-[54px] items-center gap-4 border-b border-terminal-line bg-terminal-2 px-4 sm:px-5">
                 <div className="hidden gap-2 sm:flex" aria-hidden="true">
                   {['#ff5f5799', '#febc2e99', '#28c84099'].map((color) => (
-                    <span key={color} className="size-3 rounded-full" style={{ background: color }} />
+                    <span
+                      key={color}
+                      className="size-3 rounded-full"
+                      style={{ background: color }}
+                    />
                   ))}
                 </div>
                 <span className="text-[17px] font-[550] tracking-[-0.04em]">
@@ -93,7 +101,9 @@ export function Terminal() {
 
               <div className="grid sm:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[190px_minmax(0,1fr)_350px]">
                 <aside className="relative hidden border-r border-terminal-line bg-terminal-2/60 px-3 py-5 lg:block">
-                  <div className="mx-2 mb-3 text-[11px] text-terminal-muted">{t('yourWorkspace')}</div>
+                  <div className="mx-2 mb-3 text-[11px] text-terminal-muted">
+                    {t('yourWorkspace')}
+                  </div>
                   {sidebar.map(({ label, icon: Icon }, index) => (
                     <div
                       key={label}
@@ -182,7 +192,10 @@ export function Terminal() {
         </div>
         <p className="mt-6 flex justify-between gap-6 text-[12px] text-terminal-ink/55">
           <span>{t('figureCaption')}</span>
-          <a href="/app.html" className="link-underline relative hidden text-terminal-ink/80 sm:inline">
+          <a
+            href="/app.html"
+            className="link-underline relative hidden text-terminal-ink/80 sm:inline"
+          >
             {t('openApp')}
           </a>
         </p>

@@ -163,7 +163,10 @@ export function DetailPane({ item, onBack }: { item: Item | null; onBack?: () =>
   ];
 
   return (
-    <article aria-label={item.title} className="@container relative flex h-full min-w-0 flex-col">
+    <article
+      aria-label={item.title}
+      className="@container ws-enter relative flex h-full min-w-0 flex-col"
+    >
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[680px] px-6 pt-6 pb-16 @lg:px-10 @lg:pt-9">
           <div className="flex items-center gap-2 text-[13px] text-ws-ink-3">

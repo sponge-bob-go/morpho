@@ -1,5 +1,6 @@
 import { List, PanelLeft, PanelRight, Search, Sprout } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { isWindowsShell } from '../platform';
 import type { Filter } from './ListPane';
 import { ToolButton } from './ui';
 
@@ -37,7 +38,12 @@ export function Toolbar({
   onOpenPalette: () => void;
 }) {
   return (
-    <header className="drag flex h-[52px] shrink-0 items-center gap-3 pr-3 pl-3 md:pl-1">
+    <header
+      className={cn(
+        'drag flex h-[52px] shrink-0 items-center gap-3 pr-3 pl-3 md:pl-1',
+        isWindowsShell && 'pr-[150px]',
+      )}
+    >
       {!sidebar && (
         <ToolButton label="Показать боковую панель" shortcut="⌘\" onClick={onShowSidebar}>
           <PanelLeft size={16} strokeWidth={1.75} />

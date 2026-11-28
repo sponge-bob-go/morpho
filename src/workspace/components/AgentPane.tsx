@@ -62,13 +62,16 @@ export const AgentPane = forwardRef<
   const [messages, setMessages] = useState<Message[]>(initialConversation);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
+  const [live, setLive] = useState<{ reply: AgentMessage; tools: number; typed: number } | null>(
+    null,
+  );
   const scroll = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
 
   useEffect(() => {
     scroll.current?.scrollTo({ top: scroll.current.scrollHeight, behavior: 'smooth' });
   }, [messages, thinking]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => () => window.clearInterval(timer.current), []);
 
   const send = (preset?: string) => {
     const text = (preset ?? draft).trim();
@@ -76,10 +79,25 @@ export const AgentPane = forwardRef<
     setMessages((value) => [...value, { role: 'user', text, context: item ? [item.token] : [] }]);
     setDraft('');
     setThinking(true);
-    timer.current = window.setTimeout(() => {
-      setMessages((value) => [...value, reply(item)]);
-      setThinking(false);
-    }, 1500);
+    const answer = reply(item);
+    const tools = answer.tools?.length ?? 0;
+    let tick = 0;
+    setLive({ reply: answer, tools: 0, typed: 0 });
+    window.clearInterval(timer.current);
+    timer.current = window.setInterval(() => {
+      tick += 1;
+      // First the tool calls resolve one by one, then the answer streams in.
+      const shownTools = Math.min(tools, Math.floor(tick / 14));
+      const typed =
+        tick > tools * 14 + 6 ? Math.min(answer.text.length, (tick - tools * 14 - 6) * 4) : 0;
+      setLive({ reply: answer, tools: shownTools, typed });
+      if (typed >= answer.text.length) {
+        window.clearInterval(timer.current);
+        setMessages((value) => [...value, answer]);
+        setLive(null);
+        setThinking(false);
+      }
+    }, 30);
   };
 
   return (
@@ -159,7 +177,36 @@ export const AgentPane = forwardRef<
               </div>
             ),
           )}
-          {thinking && <p className="thinking-text text-[13.5px]">Сопоставляю данные</p>}
+          {live && (
+            <div className="ws-slide space-y-2.5">
+              <ul className="space-y-1.5">
+                {live.reply.tools?.map((tool, index) => (
+                  <li key={tool.name} className="flex items-center gap-2 text-[12.5px]">
+                    {index < live.tools ? (
+                      <Check size={13} className="text-ws-up" aria-hidden="true" />
+                    ) : (
+                      <span
+                        className="size-[13px] animate-spin rounded-full border-[1.5px] border-ws-line-strong border-t-ws-accent"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className={index < live.tools ? 'text-ws-ink-2' : 'thinking-text'}>
+                      {tool.name.replace('morpho.', '').replace('news.', '')}
+                    </span>
+                    <span className="truncate text-ws-ink-3">{tool.detail}</span>
+                  </li>
+                ))}
+              </ul>
+              {live.typed > 0 ? (
+                <p className="text-[13.5px] leading-[1.65] text-ws-ink-2">
+                  {live.reply.text.slice(0, live.typed)}
+                  <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-ws-accent" />
+                </p>
+              ) : (
+                <p className="thinking-text text-[13.5px]">Сопоставляю данные</p>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

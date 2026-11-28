@@ -14,6 +14,7 @@ import {
 import type { ViewId } from '../data';
 import { items, views, watchlist } from '../data';
 import { cn } from '../../lib/cn';
+import { isWindows } from '../platform';
 import type { Theme } from '../../lib/theme';
 import { themes } from '../../lib/theme';
 import { ButterflyMark, Keycap, TokenMark, ToolButton } from './ui';
@@ -77,7 +78,7 @@ export function Sidebar({
     >
       {/* Window controls live in the sidebar, as in native macOS apps. */}
       <div className="drag flex h-[52px] shrink-0 items-center gap-2 pl-2">
-        <span className="flex gap-2" aria-hidden="true">
+        <span className={cn('flex gap-2', isWindows && 'hidden')} aria-hidden="true">
           {['#ff5f57', '#febc2e', '#28c840'].map((color) => (
             <span
               key={color}

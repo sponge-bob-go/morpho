@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Globe, List, MessageSquarePlus, PanelLeft, PanelRight, Sprout } from 'lucide-react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -38,6 +39,8 @@ export function WorkspaceApp() {
   const [sidebar, setSidebar] = useState(true);
   const [agent, setAgent] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [listWidth, setListWidth] = useState<number | null>(null);
+  const [toast, setToast] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('beige');
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -57,6 +60,33 @@ export function WorkspaceApp() {
         'content',
         next === 'black' ? '#111513' : next === 'white' ? '#f3f3f1' : '#ebeae3',
       );
+  };
+
+  // A demo notification arrives a little after start and leaves by itself.
+  useEffect(() => {
+    const show = window.setTimeout(() => setToast(true), 7000);
+    const hide = window.setTimeout(() => setToast(false), 15000);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
+  }, []);
+
+  const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    const list = event.currentTarget.previousElementSibling as HTMLElement | null;
+    if (!list) return;
+    const startX = event.clientX;
+    const startWidth = list.getBoundingClientRect().width;
+    const move = (moveEvent: PointerEvent) =>
+      setListWidth(Math.min(820, Math.max(280, startWidth + moveEvent.clientX - startX)));
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.style.cursor = '';
+    };
+    document.body.style.cursor = 'col-resize';
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
   };
 
   // Panels open by default only where they fit beside the list.
@@ -303,6 +333,11 @@ export function WorkspaceApp() {
                     )
                   : 'flex-1',
               )}
+              style={
+                medium && listWidth
+                  ? { width: listWidth, maxWidth: 'none', minWidth: 0 }
+                  : undefined
+              }
             >
               {meadow ? (
                 <Meadow
@@ -329,9 +364,26 @@ export function WorkspaceApp() {
               )}
             </div>
           )}
+          {medium && showList && (
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Изменить ширину списка"
+              onPointerDown={startResize}
+              onDoubleClick={() => setListWidth(null)}
+              className="group relative -ml-px w-0 shrink-0 cursor-col-resize"
+            >
+              <span className="absolute inset-y-0 -left-1.5 w-3" />
+              <span className="absolute inset-y-0 left-0 w-px bg-transparent transition-colors group-hover:bg-ws-accent" />
+            </div>
+          )}
           {showDetail && (
             <div className="h-full min-w-0 flex-1">
-              <DetailPane item={current} onBack={medium ? undefined : () => setDetailOpen(false)} />
+              <DetailPane
+                key={current?.id ?? 'empty'}
+                item={current}
+                onBack={medium ? undefined : () => setDetailOpen(false)}
+              />
             </div>
           )}
           {agent && (
@@ -347,6 +399,30 @@ export function WorkspaceApp() {
         </main>
       </div>
 
+      {toast && (
+        <button
+          type="button"
+          onClick={() => {
+            setToast(false);
+            setView('signals');
+            setFilter('all');
+            setSelected('SIG-137');
+          }}
+          className="ws-pop ws-toast fixed bottom-5 left-5 md:left-[264px] z-40 flex w-[320px] items-start gap-3 rounded-2xl p-3.5 text-left"
+        >
+          <span className="relative mt-1 grid size-2.5 place-items-center" aria-hidden="true">
+            <span className="absolute size-2.5 animate-ping rounded-full bg-ws-new opacity-50" />
+            <span className="size-2 rounded-full bg-ws-new" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-semibold">Новый сигнал: LICHEN</span>
+            <span className="block text-[12.5px] text-ws-ink-2">
+              Быстрый приток держателей. Открыть?
+            </span>
+            <span className="mt-1 block text-[11px] text-ws-ink-3">демо-уведомление</span>
+          </span>
+        </button>
+      )}
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}
     </div>
   );

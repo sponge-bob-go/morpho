@@ -49,3 +49,31 @@ test.describe('workspace app', () => {
     await context.close();
   });
 });
+
+test.describe('workspace botany', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('grows the signal meadow and the thesis vine', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/app.html');
+    await expect(page.getByRole('option', { selected: true })).toContainText('FERN');
+
+    await page.keyboard.press('v');
+    const meadow = page.getByRole('listbox', { name: 'Луг сигналов' });
+    await expect(meadow.getByRole('option')).toHaveCount(5);
+    await meadow.getByRole('option', { name: /GROVE/ }).click();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(
+      'Ликвидность выросла, объём остался прежним',
+    );
+    await expect(page.getByText('Бабочка сидит на растении')).toContainText('FERN');
+
+    await page.keyboard.press('v');
+    await expect(page.getByRole('listbox', { name: 'Сигналы' })).toBeVisible();
+
+    await page.keyboard.press('g');
+    await page.keyboard.press('t');
+    await expect(page.getByRole('img', { name: /Лоза гипотезы: 7 событий/ })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

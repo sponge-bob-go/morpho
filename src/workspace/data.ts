@@ -8,6 +8,19 @@ export type Priority = 0 | 1 | 2 | 3 | 4;
 export type Verdict = 'supports' | 'contradicts' | 'open';
 export type ViewId = 'inbox' | 'signals' | 'theses' | 'watchlist' | 'agents';
 
+export type Vitals = {
+  /** Volume growth → stem height. */
+  volume: number;
+  /** Liquidity depth relative to volume → root depth. */
+  roots: number;
+  /** New wallets → number of leaves. */
+  wallets: number;
+  /** Share held by the top-10 wallets → leaves droop and fade. */
+  concentration: number;
+  /** Price swings → how much the plant sways. */
+  volatility: number;
+};
+
 export type Item = {
   id: string;
   view: Exclude<ViewId, 'inbox'>;
@@ -22,6 +35,10 @@ export type Item = {
   unread?: boolean;
   metrics: { label: string; value: string; delta?: string; tone?: 'up' | 'down' }[];
   chart: number[];
+  /** Normalised 0..1 readings that grow the plant in the meadow view. */
+  vitals?: Vitals;
+  /** Dated evidence that grows the thesis vine. */
+  timeline?: { day: string; text: string; verdict: Verdict; weight: number; source: string }[];
   evidence: { text: string; verdict: Verdict; source: string }[];
   activity: { time: string; actor: string; text: string; kind: 'agent' | 'you' | 'system' }[];
 };
@@ -61,6 +78,7 @@ const series = (seed: number, trend: number) =>
 export const items: Item[] = [
   {
     id: 'SIG-142',
+    vitals: { volume: 0.86, roots: 0.32, wallets: 0.7, concentration: 0.38, volatility: 0.62 },
     view: 'signals',
     token: 'FERN',
     hue: '#f4c362',
@@ -109,6 +127,7 @@ export const items: Item[] = [
   },
   {
     id: 'SIG-141',
+    vitals: { volume: 0.42, roots: 0.45, wallets: 0.25, concentration: 0.57, volatility: 0.48 },
     view: 'signals',
     token: 'MOSS',
     hue: '#9fd29a',
@@ -141,6 +160,7 @@ export const items: Item[] = [
   },
   {
     id: 'SIG-139',
+    vitals: { volume: 0.3, roots: 0.9, wallets: 0.42, concentration: 0.29, volatility: 0.22 },
     view: 'signals',
     token: 'GROVE',
     hue: '#8cc0ff',
@@ -169,6 +189,7 @@ export const items: Item[] = [
   },
   {
     id: 'SIG-137',
+    vitals: { volume: 1.0, roots: 0.12, wallets: 0.9, concentration: 0.71, volatility: 0.9 },
     view: 'signals',
     token: 'LICHEN',
     hue: '#d8b4fe',
@@ -196,6 +217,7 @@ export const items: Item[] = [
   },
   {
     id: 'SIG-131',
+    vitals: { volume: 0.18, roots: 0.62, wallets: 0.3, concentration: 0.33, volatility: 0.35 },
     view: 'signals',
     token: 'SPORE',
     hue: '#f0a37a',
@@ -223,6 +245,57 @@ export const items: Item[] = [
   },
   {
     id: 'THS-24',
+    timeline: [
+      {
+        day: '12 ноя',
+        text: 'Гипотеза записана: рост объёма отражает новый спрос',
+        verdict: 'open',
+        weight: 0.6,
+        source: 'вы',
+      },
+      {
+        day: '13 ноя',
+        text: 'Число активных кошельков выросло на 31%',
+        verdict: 'supports',
+        weight: 0.8,
+        source: 'morpho.wallet_activity',
+      },
+      {
+        day: '14 ноя',
+        text: 'Ликвидность растёт в семь раз медленнее объёма',
+        verdict: 'contradicts',
+        weight: 0.9,
+        source: 'morpho.analyze_token',
+      },
+      {
+        day: '15 ноя',
+        text: 'Новые кошельки покупают небольшими суммами',
+        verdict: 'supports',
+        weight: 0.5,
+        source: 'morpho.wallet_activity',
+      },
+      {
+        day: '16 ноя',
+        text: '38% предложения у десяти адресов',
+        verdict: 'contradicts',
+        weight: 0.7,
+        source: 'morpho.wallet_activity',
+      },
+      {
+        day: '17 ноя',
+        text: 'Упоминания в новостях без даты листинга',
+        verdict: 'supports',
+        weight: 0.35,
+        source: 'news.context',
+      },
+      {
+        day: '18 ноя',
+        text: 'Независимость покупателей ещё не проверена',
+        verdict: 'open',
+        weight: 0.7,
+        source: 'агент',
+      },
+    ],
     view: 'theses',
     token: 'FERN',
     hue: '#f4c362',
@@ -258,6 +331,43 @@ export const items: Item[] = [
   },
   {
     id: 'THS-21',
+    timeline: [
+      {
+        day: '9 ноя',
+        text: 'Гипотеза записана: глубина рынка GROVE устойчива',
+        verdict: 'open',
+        weight: 0.6,
+        source: 'вы',
+      },
+      {
+        day: '10 ноя',
+        text: 'Пул пополняется каждые сутки',
+        verdict: 'supports',
+        weight: 0.8,
+        source: 'morpho.analyze_token',
+      },
+      {
+        day: '12 ноя',
+        text: 'Основная ликвидность в одном пуле',
+        verdict: 'contradicts',
+        weight: 0.6,
+        source: 'morpho.analyze_token',
+      },
+      {
+        day: '14 ноя',
+        text: 'Спред держится при росте объёма',
+        verdict: 'supports',
+        weight: 0.7,
+        source: 'morpho.analyze_token',
+      },
+      {
+        day: '17 ноя',
+        text: 'Новые провайдеры ликвидности',
+        verdict: 'supports',
+        weight: 0.55,
+        source: 'morpho.wallet_activity',
+      },
+    ],
     view: 'theses',
     token: 'GROVE',
     hue: '#8cc0ff',

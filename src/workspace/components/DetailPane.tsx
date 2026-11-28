@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUp } from 'lucide-react';
 import type { Item } from '../data';
 import { priorityLabel, statusMeta } from '../data';
 import { cn } from '../../lib/cn';
+import { ThesisVine } from './ThesisVine';
 import {
   ButterflyMark,
   Keycap,
@@ -211,6 +212,10 @@ export function DetailPane({
               <Tag key={label}>{label}</Tag>
             ))}
           </div>
+
+          {item.timeline && (
+            <ThesisVine key={item.id} item={{ ...item, timeline: item.timeline }} />
+          )}
 
           <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-5 @lg:grid-cols-4">
             {item.metrics.map((metric) => (

@@ -160,3 +160,55 @@
     transform: translateX(12px);
   }
 }
+
+/* ---------- Botany: meadow plants and thesis vines ---------- */
+.workspace-body {
+  --plant-stem: #4f6b4a;
+  --plant-leaf: #6f9a5c;
+  --plant-dry: #c2a56a;
+  --plant-root: rgb(96 78 54 / 0.55);
+  --plant-soil: rgb(120 98 66 / 0.1);
+  --plant-pollen: #e9b23c;
+}
+.workspace-body.dark {
+  --plant-stem: #8fb07f;
+  --plant-leaf: #7fae6c;
+  --plant-dry: #b59a62;
+  --plant-root: rgb(196 170 128 / 0.4);
+  --plant-soil: rgb(196 170 128 / 0.07);
+  --plant-pollen: #f0c35a;
+}
+.plant-sway {
+  transform-box: view-box;
+  animation: plant-sway ease-in-out infinite alternate;
+}
+@keyframes plant-sway {
+  from {
+    transform: rotate(calc(var(--sway) * -1));
+  }
+  to {
+    transform: rotate(var(--sway));
+  }
+}
+/* A butterfly resting on a flower: wings open and close around the body. */
+.perched .wing-l,
+.perched .wing-r {
+  transform-box: fill-box;
+  animation: perched-flap 2.6s ease-in-out infinite;
+}
+.perched .wing-l {
+  transform-origin: right center;
+}
+.perched .wing-r {
+  transform-origin: left center;
+}
+@keyframes perched-flap {
+  0%,
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+  75% {
+    transform: scaleX(0.35);
+  }
+}

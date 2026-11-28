@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Globe, MessageSquarePlus, PanelLeft, PanelRight } from 'lucide-react';
+import { Globe, List, MessageSquarePlus, PanelLeft, PanelRight, Sprout } from 'lucide-react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { cn } from '../lib/cn';
 import type { ViewId } from './data';
 import { items, statusOrder, views } from './data';
 import { Sidebar } from './components/Sidebar';
 import { Toolbar } from './components/Toolbar';
+import type { Mode } from './components/Toolbar';
+import { Meadow } from './components/Meadow';
 import { ListPane } from './components/ListPane';
 import type { Filter } from './components/ListPane';
 import { DetailPane } from './components/DetailPane';
@@ -31,6 +33,7 @@ export function WorkspaceApp() {
   const medium = useMediaQuery('(min-width: 1024px)');
   const [view, setView] = useState<ViewId>('signals');
   const [filter, setFilter] = useState<Filter>('all');
+  const [mode, setMode] = useState<Mode>('list');
   const [selected, setSelected] = useState<string | null>('SIG-142');
   const [sidebar, setSidebar] = useState(true);
   const [agent, setAgent] = useState(false);
@@ -89,6 +92,11 @@ export function WorkspaceApp() {
     [view, filter],
   );
   const current = items.find((item) => item.id === selected) ?? null;
+  const canGrow = list.some((item) => item.vitals);
+  const meadow = mode === 'meadow' && canGrow;
+  // The butterfly rests on the plant the agent is investigating right now.
+  const perchedToken =
+    items.find((item) => item.view === 'agents' && item.status === 'investigating')?.token ?? null;
 
   useEffect(() => {
     if (!list.some((item) => item.id === selected)) setSelected(list[0]?.id ?? null);
@@ -139,6 +147,7 @@ export function WorkspaceApp() {
         return;
       }
       if (key === 'g') pendingG.current = Date.now();
+      else if (key === 'v') setMode((value) => (value === 'list' ? 'meadow' : 'list'));
       else if (key === 'j' || event.key === 'ArrowDown') {
         event.preventDefault();
         move(1);
@@ -182,6 +191,24 @@ export function WorkspaceApp() {
         label: 'Показать или скрыть агента',
         icon: <PanelRight size={15} strokeWidth={1.75} />,
         run: () => setAgent((value) => !value),
+      },
+      {
+        id: 'meadow',
+        group: 'Действия',
+        label: 'Показать луг сигналов',
+        keys: ['V'],
+        icon: <Sprout size={15} strokeWidth={1.75} />,
+        run: () => {
+          setView('signals');
+          setMode('meadow');
+        },
+      },
+      {
+        id: 'list-mode',
+        group: 'Действия',
+        label: 'Показать список',
+        icon: <List size={15} strokeWidth={1.75} />,
+        run: () => setMode('list'),
       },
       {
         id: 'site',
@@ -257,6 +284,9 @@ export function WorkspaceApp() {
           title={viewLabel}
           count={list.length}
           filter={filter}
+          mode={mode}
+          canGrow={canGrow}
+          onMode={setMode}
           sidebar={sidebar && medium}
           agent={agent}
           onFilter={setFilter}
@@ -271,22 +301,42 @@ export function WorkspaceApp() {
                 'h-full min-w-0',
                 medium
                   ? cn(
-                      'max-w-[560px] border-r border-ws-line',
-                      agent && wide ? 'w-[36%] min-w-[300px]' : 'w-[44%] min-w-[360px]',
+                      'border-r border-ws-line',
+                      !meadow && 'max-w-[560px]',
+                      meadow
+                        ? agent && wide
+                          ? 'w-[46%] min-w-[420px]'
+                          : 'w-[56%] min-w-[480px] max-w-[760px]'
+                        : agent && wide
+                          ? 'w-[36%] min-w-[300px]'
+                          : 'w-[44%] min-w-[360px]',
                     )
                   : 'flex-1',
               )}
             >
-              <ListPane
-                view={view}
-                list={list}
-                selected={selected}
-                onSelect={(id) => {
-                  setSelected(id);
-                  if (!medium) setDetailOpen(true);
-                }}
-                onOpen={() => setDetailOpen(true)}
-              />
+              {meadow ? (
+                <Meadow
+                  list={list}
+                  selected={selected}
+                  perchedToken={perchedToken}
+                  onSelect={(id) => {
+                    setSelected(id);
+                    if (!medium) setDetailOpen(true);
+                  }}
+                  onOpen={() => setDetailOpen(true)}
+                />
+              ) : (
+                <ListPane
+                  view={view}
+                  list={list}
+                  selected={selected}
+                  onSelect={(id) => {
+                    setSelected(id);
+                    if (!medium) setDetailOpen(true);
+                  }}
+                  onOpen={() => setDetailOpen(true)}
+                />
+              )}
             </div>
           )}
           {showDetail && (

@@ -1,47 +1,51 @@
-import { Fragment } from 'react';
+import type { CSSProperties, FocusEvent } from 'react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { instruments } from '../../data/instruments';
 import type { InstrumentKind } from '../../data/instruments';
+import type { MessageKey } from '../../content/messages';
 import { cn } from '../../lib/cn';
 import { Container } from '../ui/Container';
 import { DemoLink } from '../ui/Button';
-import { Multiline } from '../ui/Multiline';
+import { RichText } from '../ui/RichText';
 import { DiscoveryPreview } from '../instruments/DiscoveryPreview';
 import { AnalyticsPreview } from '../instruments/AnalyticsPreview';
 import { AgentPreview } from '../instruments/AgentPreview';
 import { MonitorPreview } from '../instruments/MonitorPreview';
-import { LandscapeInterlude } from './LandscapeInterlude';
 
-const variants = {
+const variants: Record<
+  InstrumentKind,
+  { surface: string; orb: string; plant: string; muted: string; chip: MessageKey; value?: string }
+> = {
   discovery: {
-    surface: 'bg-sage',
-    layout: 'md:grid-cols-[.8fr_1.2fr]',
-    plant:
-      'h-[620px] w-[420px] -right-[125px] -top-[60px] rotate-[10deg] sm:h-[720px] sm:w-[540px] sm:-right-[65px] sm:-top-[100px] md:h-[780px] md:-right-[130px] md:-top-[130px]',
-    caption: 'text-[#5b6c54]',
+    surface: 'bg-sage text-ink',
+    orb: '#f4c36266',
+    plant: 'h-[125%] -right-[18%] -top-[18%] rotate-[8deg] mix-blend-multiply',
+    muted: 'text-ink/65',
+    chip: 'sceneSignal',
   },
   engine: {
-    surface: 'bg-blush',
-    layout: 'md:grid-cols-[1.15fr_.85fr]',
-    plant:
-      'h-[580px] w-[600px] -left-[170px] -top-[25px] -rotate-[8deg] sm:h-[680px] sm:w-[690px] sm:-left-[110px] sm:-top-[70px] md:h-[760px] md:w-[750px] md:-left-[235px] md:-top-[80px]',
-    caption: 'text-[#786552]',
+    surface: 'bg-blush text-ink',
+    orb: '#e8a4a055',
+    plant: 'h-[118%] -left-[22%] -top-[10%] -rotate-[6deg] mix-blend-multiply',
+    muted: 'text-ink/65',
+    chip: 'sceneVolumeDelta',
+    value: '+86.4%',
   },
   agents: {
-    surface: 'bg-forest-light text-[#edf1e5]',
-    layout: 'md:grid-cols-[.8fr_1.2fr]',
-    plant:
-      'h-[620px] w-[530px] -right-[170px] -top-10 rotate-[8deg] mix-blend-screen opacity-70 sm:h-[720px] sm:w-[690px] sm:-right-[120px] sm:-top-[100px] md:h-[780px] md:-right-[195px] md:-top-[130px]',
-    caption: 'text-[#bdcfb5]',
+    surface: 'bg-moss text-terminal-ink',
+    orb: '#8cc0ff44',
+    plant: 'h-[120%] -right-[16%] -top-[14%] rotate-[6deg] opacity-50 mix-blend-screen',
+    muted: 'text-terminal-ink/65',
+    chip: 'sceneEvidence',
   },
   monitor: {
-    surface: 'bg-sand',
-    layout: 'md:grid-cols-[.75fr_1.25fr] md:gap-[70px] md:min-h-[620px]',
-    plant:
-      'h-[650px] w-[620px] -right-[170px] -top-[70px] -rotate-[10deg] sm:h-[700px] sm:w-[700px] sm:-right-[140px] sm:-top-[100px] md:h-[760px] md:w-[740px] md:-right-[165px] md:-top-[85px]',
-    caption: 'text-[#756a4f]',
+    surface: 'bg-sand text-ink',
+    orb: '#f4c36255',
+    plant: 'h-[118%] -right-[14%] -top-[12%] -rotate-[8deg] mix-blend-multiply',
+    muted: 'text-ink/65',
+    chip: 'fourSignals',
   },
-} as const;
+};
 
 function Preview({ kind }: { kind: InstrumentKind }) {
   switch (kind) {
@@ -56,72 +60,109 @@ function Preview({ kind }: { kind: InstrumentKind }) {
   }
 }
 
+/**
+ * Cards stack on desktop, so a card's controls can sit under the next one. When focus
+ * enters a card, bring it to the moment where it has just stuck and is fully uncovered.
+ */
+function revealCard(event: FocusEvent<HTMLElement>) {
+  const article = event.currentTarget;
+  if (getComputedStyle(article).position !== 'sticky') return;
+  const list = article.parentElement;
+  if (!list) return;
+  const cards = [...list.children] as HTMLElement[];
+  const index = cards.indexOf(article);
+  const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+  let natural = list.getBoundingClientRect().top + window.scrollY;
+  for (let i = 0; i < index; i++) natural += cards[i].offsetHeight + gap;
+  const stickTop = parseFloat(getComputedStyle(article).top) || 0;
+  const target = natural - stickTop;
+  if (Math.abs(window.scrollY - target) > 4)
+    window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
+}
+
 export function Instruments({ onExplore }: { onExplore: (step: number) => void }) {
   const { t } = useLanguage();
   return (
-    <section id="features" className="overflow-clip bg-paper pt-[55px] sm:pt-[65px] md:pt-[85px]">
-      <Container className="mb-[35px] sm:mb-10 sm:flex sm:items-end sm:justify-between sm:gap-[30px] md:mb-[60px] md:gap-[60px]">
-        <h2 className="section-heading">
-          <Multiline text={t('featuresTitle')} />
+    <section
+      id="features"
+      data-atmosphere="light"
+      className="relative bg-paper pt-24 pb-16 sm:pt-32 md:pb-28"
+    >
+      <Container className="mb-12 grid gap-6 md:mb-20 md:grid-cols-[1.3fr_1fr] md:items-end">
+        <h2 className="t-heading">
+          <RichText text={t('featuresTitle')} />
         </h2>
-        <p className="mt-5 text-[15px] leading-[1.8] text-muted sm:mt-0 sm:max-w-[360px] md:text-base">
+        <p className="max-w-[400px] text-[16px] leading-[1.65] text-muted md:justify-self-end">
           {t('featuresIntro')}
         </p>
       </Container>
-      {instruments.map((instrument) => {
-        const variant = variants[instrument.kind];
-        const reversed = instrument.kind === 'engine';
-        const dark = instrument.kind === 'agents';
-        return (
-          <Fragment key={instrument.kind}>
+      <Container className="flex flex-col gap-5 md:gap-8">
+        {instruments.map((instrument, index) => {
+          const variant = variants[instrument.kind];
+          const reversed = instrument.kind === 'engine';
+          const dark = instrument.kind === 'agents';
+          return (
             <article
+              key={instrument.kind}
               data-scene="instrument"
               data-instrument={instrument.kind}
-              className={cn('relative isolate overflow-clip', variant.surface)}
+              className="md:sticky"
+              style={{ top: 92 + index * 16 }}
+              onFocus={revealCard}
             >
-              <Container
+              <div
+                data-card
                 className={cn(
-                  'grid items-center gap-0 py-[38px] [perspective:1500px] sm:py-[42px] md:min-h-[645px] md:gap-[75px] md:py-0',
-                  variant.layout,
+                  'grain relative isolate grid origin-top overflow-hidden rounded-[28px] md:min-h-[min(680px,calc(100svh-150px))] md:grid-cols-2 md:rounded-[36px]',
+                  variant.surface,
                 )}
               >
                 <div
+                  data-dim
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-30 bg-forest opacity-0"
+                />
+                <div
+                  aria-hidden="true"
+                  className="glow-orb pointer-events-none absolute -z-10 size-[620px] rounded-full"
+                  style={
+                    {
+                      '--orb': variant.orb,
+                      [reversed ? 'left' : 'right']: '-6%',
+                      top: '10%',
+                    } as CSSProperties
+                  }
+                />
+                <div
                   className={cn(
-                    'relative z-10 max-w-[550px] md:max-w-[430px] md:py-[60px]',
-                    reversed && 'md:col-start-2 md:row-start-1 md:justify-self-end',
+                    'relative z-10 flex flex-col p-6 pt-7 sm:p-10 md:p-12 lg:p-14',
+                    reversed && 'md:col-start-2 md:row-start-1',
                   )}
                 >
-                  <h3 className="text-[39px] leading-[1.1] font-normal tracking-[-.035em] sm:text-[44px] md:text-[clamp(38px,4vw,56px)]">
-                    {t(instrument.title)}
+                  <div className={cn('flex items-center gap-3 font-mono text-[12px]', variant.muted)}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <span className="h-px w-8 bg-current opacity-40" />
+                    <span>{instrument.name}</span>
+                  </div>
+                  <h3 className="mt-8 text-[clamp(38px,9.5vw,48px)] leading-[0.98] font-[450] tracking-[-0.05em] md:mt-auto md:text-[clamp(48px,5vw,76px)]">
+                    <RichText text={t(instrument.title)} />
                   </h3>
-                  <span
-                    className={cn(
-                      'mt-4 block text-[11px] sm:mt-5',
-                      dark ? 'text-[#d0dfc2]' : 'text-olive',
-                    )}
-                  >
-                    {instrument.name}
-                  </span>
-                  <p
-                    className={cn(
-                      'mt-[18px] max-w-[520px] text-base leading-[1.85]',
-                      dark ? 'text-[#c1cebd]' : 'text-muted',
-                    )}
-                  >
+                  <p className={cn('mt-6 max-w-[440px] text-[16px] leading-[1.65]', variant.muted)}>
                     {t(instrument.description)}
                   </p>
-                  <DemoLink
-                    onClick={() => onExplore(instrument.step)}
-                    className={dark ? 'border-[#80977d] text-[#d0dfc2]' : ''}
-                  >
-                    {t('tryInstrument')}
-                  </DemoLink>
+                  <div>
+                    <DemoLink
+                      onClick={() => onExplore(instrument.step)}
+                      className={dark ? 'text-terminal-ink' : 'text-ink'}
+                    >
+                      {t('tryInstrument')}
+                    </DemoLink>
+                  </div>
                 </div>
                 <div
                   className={cn(
-                    'relative isolate mt-5 flex h-[490px] min-w-0 items-center justify-center [perspective:1200px] sm:mt-2.5 sm:h-[520px] sm:w-full sm:max-w-[650px] sm:justify-self-center md:mt-0 md:h-[550px] md:max-w-none',
+                    'relative flex min-h-[460px] items-center justify-center px-4 pt-4 pb-16 [perspective:1400px] sm:min-h-[520px] sm:px-10 md:min-h-0 md:py-14',
                     reversed && 'md:col-start-1 md:row-start-1',
-                    (dark || instrument.kind === 'monitor') && 'h-[560px]',
                   )}
                 >
                   <img
@@ -132,26 +173,47 @@ export function Instruments({ onExplore }: { onExplore: (step: number) => void }
                     height={instrument.kind === 'discovery' ? 1536 : 1024}
                     loading="lazy"
                     className={cn(
-                      'pointer-events-none absolute -z-10 max-w-none origin-[50%_90%] object-contain mix-blend-multiply',
+                      'pointer-events-none absolute -z-10 w-auto max-w-none object-contain',
                       variant.plant,
                     )}
                   />
                   <Preview kind={instrument.kind} />
+                  <div
+                    data-motion="chip"
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute z-20 hidden items-center gap-2.5 rounded-full px-4 py-2.5 text-[12.5px] sm:flex',
+                      dark ? 'glass-dark text-terminal-ink' : 'glass text-ink',
+                      reversed ? 'right-[8%] bottom-[14%]' : 'top-[12%] left-[6%]',
+                    )}
+                  >
+                    <span className="pollen-dot live" />
+                    {t(variant.chip)}
+                    {variant.value && <span className="font-mono">{variant.value}</span>}
+                  </div>
                   <p
                     className={cn(
-                      'absolute inset-x-0 bottom-[7px] text-center font-serif text-[11px] leading-relaxed italic md:bottom-6 md:max-w-[450px] md:text-left md:text-xs',
-                      variant.caption,
+                      'absolute inset-x-6 bottom-5 font-serif text-[17px] leading-snug italic md:bottom-8',
+                      variant.muted,
+                      reversed ? 'md:left-10' : 'md:left-auto md:right-12 md:text-right',
                     )}
                   >
                     {t(instrument.caption)}
                   </p>
                 </div>
-              </Container>
+              </div>
             </article>
-            {instrument.kind === 'engine' && <LandscapeInterlude />}
-          </Fragment>
-        );
-      })}
+          );
+        })}
+      </Container>
+      <span
+        data-butterfly-anchor="features"
+        data-scale="0.5"
+        data-scale-mobile="0.6"
+        data-side="1"
+        aria-hidden="true"
+        className="absolute top-[150px] right-[8%] size-px md:top-[110px]"
+      />
     </section>
   );
 }

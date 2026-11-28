@@ -5,8 +5,11 @@ test('renders and hydrates the landscape page without browser errors', async ({ 
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.locator('h1')).toContainText('Увидеть сигнал.');
-  await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.locator('[data-motion="opening-landscape"]')).toBeVisible();
+  // The only canvas is the decorative pollen layer, hidden from assistive technology.
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('[data-guide] [role="img"]')).toHaveAttribute('aria-label', /Morpho/);
   expect(errors).toEqual([]);
 });
 
@@ -49,7 +52,9 @@ test('supports research tab keyboard navigation and feature links', async ({ pag
   await expect(page.getByRole('tab').nth(1)).toBeFocused();
   await page.keyboard.press('End');
   await expect(page.getByRole('tab').nth(3)).toHaveAttribute('aria-selected', 'true');
-  await page.locator('[data-instrument="agents"]').getByRole('button').click();
+  // Feature cards stack on desktop; focusing a control brings its card to the front.
+  await page.locator('[data-instrument="agents"]').getByRole('button').focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('tab').nth(2)).toHaveAttribute('aria-selected', 'true');
 });
 
@@ -95,6 +100,9 @@ test('supports touch navigation and reduced motion', async ({ browser }) => {
   await expect(page.locator('#menu-toggle')).toHaveAttribute('aria-expanded', 'true');
   await page.locator('#main-navigation').getByRole('link', { name: 'Возможности' }).tap();
   await expect(page.locator('#menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+  // Reduced motion: no pollen, no intro, the headline is visible at rest.
   await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveClass(/intro/);
+  await expect(page.locator('h1')).toBeVisible();
   await context.close();
 });

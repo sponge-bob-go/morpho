@@ -4,10 +4,10 @@ import { PreviewWindow } from '../ui/PreviewWindow';
 export function AnalyticsPreview() {
   const { t } = useLanguage();
   return (
-    <PreviewWindow title="FERN / Analytics" hint="24h" className="rotate-2 bg-[#fffaf3] md:-mr-5">
+    <PreviewWindow title="FERN / Analytics" hint="24h" className="rotate-[1.5deg]">
       <div className="flex flex-wrap gap-3 px-4 pt-[18px] text-[9px] text-[#726255] sm:gap-[15px] sm:px-6 sm:pt-[22px] sm:text-[10px]">
         <span className="flex items-center gap-1.5">
-          <i className="h-0.5 w-[13px] bg-[#52749c]" />
+          <i className="h-0.5 w-[13px] bg-[#c48a22]" />
           {t('sceneVolumeIndex')}
         </span>
         <span className="flex items-center gap-1.5">
@@ -33,7 +33,7 @@ export function AnalyticsPreview() {
           data-motion="analysis-line"
           d="M0 150 45 143 90 135 135 140 180 100 225 109 270 67 315 80 360 32 420 20"
           fill="none"
-          stroke="#52749c"
+          stroke="#c48a22"
           strokeWidth={2.2}
           strokeLinejoin="round"
         />
@@ -41,7 +41,7 @@ export function AnalyticsPreview() {
       <div className="grid grid-cols-2 gap-3 border-y border-[#e5d9cd] px-4 py-[15px] sm:gap-5 sm:px-6 sm:py-[17px]">
         <div className="flex flex-col gap-[5px]">
           <span className="text-[9px] text-[#786653] sm:text-[10px]">{t('sceneVolumeDelta')}</span>
-          <strong className="font-mono text-[21px] leading-normal font-normal tracking-[-.04em] text-[#3d6083] sm:text-2xl">
+          <strong className="font-mono text-[21px] leading-normal font-normal tracking-[-.04em] text-[#9a6a12] sm:text-2xl">
             +86.4%
           </strong>
         </div>

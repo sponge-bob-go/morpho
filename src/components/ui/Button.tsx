@@ -1,48 +1,49 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useMagnet } from '../../hooks/useMagnet';
 import { cn } from '../../lib/cn';
 
+/** Primary call to action: ink pill with a pollen orb that warms up under the cursor. */
 export function ButtonLink({ children, className, ...props }: ComponentPropsWithoutRef<'a'>) {
   const magnetic = useMagnet<HTMLAnchorElement>();
   return (
-    <a
-      {...props}
-      {...magnetic}
-      className={cn(
-        'magnetic group inline-flex min-h-[54px] items-center justify-center gap-6 rounded-md bg-ink px-[23px] py-[15px] text-sm leading-snug font-medium text-[#fbfcf6] transition-[background,box-shadow] duration-300 hover:bg-[#3c5848] hover:shadow-[0_9px_20px_-13px_#17272088]',
-        className,
-      )}
-    >
+    <a {...props} {...magnetic} className={cn('magnetic btn-primary', className)}>
       {children}
-      <ArrowRight
-        aria-hidden="true"
-        size={17}
-        className="transition-transform duration-300 group-hover:translate-x-1"
-      />
+      <span className="btn-orb" aria-hidden="true">
+        <ArrowUpRight size={18} />
+      </span>
     </a>
   );
 }
 
+export function GlassLink({ children, className, ...props }: ComponentPropsWithoutRef<'a'>) {
+  const magnetic = useMagnet<HTMLAnchorElement>();
+  return (
+    <a {...props} {...magnetic} className={cn('magnetic btn-glass', className)}>
+      {children}
+    </a>
+  );
+}
+
+/** Secondary action inside feature cards. */
 export function DemoLink({ children, className, ...props }: ComponentPropsWithoutRef<'button'>) {
-  const magnetic = useMagnet<HTMLButtonElement>();
   return (
     <button
       data-explore
       type="button"
       {...props}
-      {...magnetic}
       className={cn(
-        'magnetic group mt-[23px] flex min-h-11 items-center gap-6 border-b border-[#7e927b] py-2.5 text-[13px] text-[#38513a]',
+        'group mt-8 inline-flex min-h-11 items-center gap-3 rounded-full border border-current/20 py-2 pr-2 pl-5 text-[14px] font-medium transition-colors hover:border-current/45',
         className,
       )}
     >
       {children}
-      <ArrowRight
+      <span
         aria-hidden="true"
-        size={17}
-        className="transition-transform duration-300 group-hover:translate-x-1"
-      />
+        className="grid size-8 place-items-center rounded-full bg-current/10 transition-transform duration-500 ease-(--ease-morpho) group-hover:translate-x-0.5"
+      >
+        <span className="pollen-dot" />
+      </span>
     </button>
   );
 }

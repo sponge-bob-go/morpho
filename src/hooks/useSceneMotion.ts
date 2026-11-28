@@ -3,6 +3,11 @@ import type { RefObject } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '../lib/animation';
 import type { Language } from '../content/messages';
 
+/**
+ * Scroll direction for the whole page. Every effect is scrubbed to the scroll position,
+ * so motion always answers the reader. Nothing runs with prefers-reduced-motion, and the
+ * page is complete without these tweens (they only animate from a hidden state when active).
+ */
 export function useSceneMotion(root: RefObject<HTMLElement | null>, language: Language) {
   useGSAP(
     () => {
@@ -11,155 +16,143 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>, language: La
         { motion: '(prefers-reduced-motion: no-preference)', desktop: '(min-width: 851px)' },
         (context) => {
           if (!context.conditions?.motion) return;
-          const desktop = context.conditions.desktop;
-          gsap.to('[data-motion="opening-landscape"]', {
-            y: desktop ? -65 : -25,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '[data-scene="opening"]',
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 1.1,
-            },
+          const desktop = Boolean(context.conditions.desktop);
+          const scrub = (trigger: string | Element, start: string, end: string, value = 1) => ({
+            trigger,
+            start,
+            end,
+            scrub: value,
           });
-          gsap.to('[data-motion="hero-butterfly"]', {
-            y: desktop ? -34 : -12,
-            x: desktop ? 14 : 5,
-            rotation: 3,
+
+          // Opening: the copy recedes into the sky (the valley planes move in ValleyParallax).
+          gsap.to('[data-motion="hero-copy"]', {
+            y: desktop ? -90 : -30,
+            opacity: 0.15,
+            filter: 'blur(4px)',
             ease: 'none',
-            scrollTrigger: {
-              trigger: '[data-scene="hero"]',
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 1.1,
-            },
+            scrollTrigger: scrub('[data-scene="hero"]', '25% top', 'bottom top', 0.8),
           });
+          gsap.to('[data-motion="hero-readout"]', {
+            y: -160,
+            ease: 'none',
+            scrollTrigger: scrub('[data-scene="hero"]', 'top top', 'bottom top', 1),
+          });
+
+          // The terminal rises out of the valley and settles flat in front of the reader.
           gsap.fromTo(
             '[data-motion="terminal"]',
-            { y: desktop ? 30 : 10, rotationX: desktop ? 2.5 : 0, scale: desktop ? 0.985 : 1 },
+            {
+              y: desktop ? 140 : 40,
+              rotationX: desktop ? 26 : 10,
+              scale: desktop ? 0.9 : 0.97,
+            },
             {
               y: 0,
               rotationX: 0,
               scale: 1,
               ease: 'none',
-              scrollTrigger: {
-                trigger: '#workspace',
-                start: 'clamp(top 95%)',
-                end: 'top 25%',
-                scrub: 0.9,
-              },
+              scrollTrigger: scrub('#workspace', 'top 95%', 'top 10%', 1),
             },
           );
-          root.current
-            ?.querySelectorAll<HTMLElement>('[data-scene="instrument"]')
-            .forEach((scene) => {
-              gsap.fromTo(
-                scene.querySelector('[data-motion="plant"]'),
-                { y: desktop ? 30 : 12 },
-                {
-                  y: desktop ? -35 : -18,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: scene,
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: 1.1,
-                  },
-                },
-              );
-              gsap.fromTo(
-                scene.querySelector('[data-motion="instrument-panel"]'),
-                { y: desktop ? 14 : 6 },
-                {
-                  y: desktop ? -12 : -5,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: scene,
-                    start: 'top 90%',
-                    end: 'bottom 25%',
-                    scrub: 0.9,
-                  },
-                },
-              );
-            });
-          const line = root.current?.querySelector<SVGPathElement>('[data-motion="analysis-line"]');
-          if (line) {
-            const length = line.getTotalLength();
-            gsap.fromTo(
-              line,
-              { strokeDasharray: length, strokeDashoffset: length * 0.4 },
-              {
-                strokeDashoffset: 0,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: '[data-instrument="engine"]',
-                  start: 'top 65%',
-                  end: 'center 40%',
-                  scrub: 0.8,
-                },
-              },
-            );
-          }
           gsap.fromTo(
-            '[data-motion="agent-caveat"]',
-            { backgroundColor: '#f8fbf7' },
+            '[data-motion="terminal-halo"]',
+            { opacity: 0.2, scale: 0.8 },
             {
-              backgroundColor: '#eaf1e6',
+              opacity: 1,
+              scale: 1,
               ease: 'none',
-              scrollTrigger: {
-                trigger: '[data-instrument="agents"]',
-                start: 'top 65%',
-                end: 'center 40%',
-                scrub: 0.8,
-              },
+              scrollTrigger: scrub('#workspace', 'top 90%', 'top 20%', 1),
+            },
+          );
+
+          // Manifesto: words light up one after another.
+          gsap.fromTo(
+            '[data-word]',
+            { opacity: 0.14, filter: 'blur(3px)' },
+            {
+              opacity: 1,
+              filter: 'blur(0px)',
+              stagger: 0.12,
+              ease: 'none',
+              scrollTrigger: scrub('[data-scene="interlude"]', 'top 70%', 'center 45%', 0.6),
             },
           );
           gsap.fromTo(
             '[data-motion="interlude-landscape"]',
-            { y: -25 },
+            { y: '-6%' },
             {
-              y: 30,
+              y: '6%',
               ease: 'none',
-              scrollTrigger: {
-                trigger: '[data-scene="interlude"]',
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 1.2,
+              scrollTrigger: scrub('[data-scene="interlude"]', 'top bottom', 'bottom top', 1.2),
+            },
+          );
+
+          // Feature cards stack: each one recedes as the next slides over it.
+          const cards = root.current?.querySelectorAll<HTMLElement>('[data-scene="instrument"]');
+          cards?.forEach((scene, index) => {
+            gsap.fromTo(
+              scene.querySelector('[data-motion="plant"]'),
+              { y: desktop ? 50 : 16, rotation: -2 },
+              {
+                y: desktop ? -50 : -16,
+                rotation: 2,
+                ease: 'none',
+                scrollTrigger: scrub(scene, 'top bottom', 'bottom top', 1.2),
               },
+            );
+            gsap.fromTo(
+              scene.querySelector('[data-motion="chip"]'),
+              { y: 40 },
+              { y: -30, ease: 'none', scrollTrigger: scrub(scene, 'top bottom', 'bottom top', 1) },
+            );
+            const next = cards[index + 1];
+            if (!desktop || !next) return;
+            const recede = scrub(next, 'top bottom', 'top 20%', 0.6);
+            gsap.to(scene.querySelector('[data-card]'), { scale: 0.93, ease: 'none', scrollTrigger: recede });
+            gsap.to(scene.querySelector('[data-dim]'), { opacity: 0.28, ease: 'none', scrollTrigger: { ...recede } });
+          });
+
+          // Agent constellation: connections draw in, nodes arrive.
+          const lines = gsap.utils.toArray<SVGPathElement>('[data-motion="diagram-line"]');
+          lines.forEach((line) => {
+            const length = line.getTotalLength();
+            gsap.set(line, { strokeDasharray: length });
+          });
+          gsap
+            .timeline({ scrollTrigger: scrub('[data-scene="agent-diagram"]', 'top 85%', 'center 55%', 0.8) })
+            .fromTo(
+              lines,
+              { strokeDashoffset: (_, target: SVGPathElement) => target.getTotalLength() },
+              { strokeDashoffset: 0, stagger: 0.08, duration: 1 },
+            )
+            .fromTo(
+              '[data-motion="diagram-node"]',
+              { opacity: 0, y: 24 },
+              { opacity: 1, y: 0, stagger: 0.1, duration: 0.6 },
+              0,
+            )
+            .fromTo('[data-motion="hub-glow"]', { scale: 0.4, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 1 }, 0.3);
+
+          // Finale: the glow gathers as the reader arrives.
+          gsap.fromTo(
+            '[data-motion="access-glow"]',
+            { scale: 0.6, opacity: 0.3 },
+            {
+              scale: 1.1,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: scrub('#access', 'top bottom', 'center center', 1),
             },
           );
           gsap.fromTo(
-            '[data-motion="interlude-butterfly"]',
-            { x: desktop ? -100 : -40, y: 20, rotation: -12 },
+            '[data-motion="access-landscape"]',
+            { yPercent: -6 },
             {
-              x: desktop ? 70 : 25,
-              y: -25,
-              rotation: -3,
+              yPercent: 6,
               ease: 'none',
-              scrollTrigger: {
-                trigger: '[data-scene="interlude"]',
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 1.2,
-              },
+              scrollTrigger: scrub('#access', 'top bottom', 'bottom top', 1.2),
             },
           );
-          const diagram = gsap.timeline({
-            scrollTrigger: {
-              trigger: '[data-scene="agent-diagram"]',
-              start: 'top 80%',
-              end: 'bottom 50%',
-              scrub: 0.8,
-            },
-          });
-          diagram
-            .fromTo('[data-motion="diagram-line"]', { scaleX: 0.2 }, { scaleX: 1, duration: 1 })
-            .fromTo(
-              '[data-motion="diagram-connection"]',
-              { '--impulse': '0%', '--impulse-opacity': 0 },
-              { '--impulse': '95%', '--impulse-opacity': 1, duration: 1 },
-              0.5,
-            );
         },
       );
       let alive = true;

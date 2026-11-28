@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { cn } from '../../lib/cn';
-import { Container } from '../ui/Container';
 import { Wordmark } from '../ui/Wordmark';
 
 export function Header() {
   const { t, language, toggleLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [solid, setSolid] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -29,23 +30,47 @@ export function Header() {
     };
   }, [open]);
 
+  // Step aside while reading downwards, return as soon as the reader scrolls back up.
+  useEffect(() => {
+    let last = window.scrollY;
+    const scroll = () => {
+      const y = window.scrollY;
+      setSolid(y > 40);
+      if (Math.abs(y - last) < 6) return;
+      setHidden(y > last && y > 480);
+      last = y;
+    };
+    scroll();
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => window.removeEventListener('scroll', scroll);
+  }, []);
+
   const links = [
     { href: '#features', label: t('navFeatures') },
     { href: '#research', label: t('navHow') },
     { href: '#agents', label: t('navAgents') },
   ];
   return (
-    <header className="absolute inset-x-0 top-0 z-30">
-      <Container className="relative flex h-[82px] items-center gap-6 md:h-[100px] lg:gap-10">
-        <div className="pointer-events-none absolute inset-x-gutter bottom-0 h-px bg-[#293c3426]" />
-        <Wordmark className="text-[32px] md:text-[39px]" />
+    <header
+      className={cn(
+        'fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-(--ease-morpho) sm:px-5 sm:pt-4',
+        hidden && !open && '-translate-y-[120%]',
+      )}
+    >
+      <div
+        className={cn(
+          'relative mx-auto flex h-[60px] max-w-[1320px] items-center gap-4 rounded-full pr-2 pl-5 transition-[background,box-shadow,border-color] duration-500 sm:pl-6 lg:gap-8',
+          solid || open ? 'glass' : 'border border-transparent',
+        )}
+      >
+        <Wordmark className="text-[27px]" />
         <nav
           data-mobile-nav
           id="main-navigation"
           aria-label={t('navigation')}
           className={cn(
-            'absolute inset-x-gutter top-20 flex-col gap-0 rounded-lg border border-line bg-paper px-[22px] py-3.5 text-[13px] md:static md:ml-auto md:flex md:flex-row md:gap-5 md:border-0 md:bg-transparent md:p-0 lg:gap-7',
-            open ? 'flex' : 'hidden',
+            'absolute inset-x-0 top-[calc(100%+8px)] flex-col rounded-[24px] px-5 py-3 text-[15px] md:static md:mx-auto md:flex md:flex-row md:gap-1 md:bg-transparent md:p-0 md:text-[14px] md:shadow-none md:backdrop-blur-none',
+            open ? 'glass flex' : 'hidden',
           )}
         >
           {links.map((link) => (
@@ -53,11 +78,24 @@ export function Header() {
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="nav-link relative flex min-h-11 items-center py-3"
+              className="relative flex min-h-11 items-center py-3 md:px-3.5"
             >
-              {link.label}
+              <span className="roll">
+                <span data-text={link.label}>{link.label}</span>
+              </span>
             </a>
           ))}
+          <a
+            href="/app.html"
+            onClick={() => setOpen(false)}
+            className="relative flex min-h-11 items-center py-3 md:px-3.5"
+          >
+            <span className="roll">
+              <span data-text={language === 'ru' ? 'Приложение ↗' : 'App ↗'}>
+                {language === 'ru' ? 'Приложение ↗' : 'App ↗'}
+              </span>
+            </span>
+          </a>
           <a
             href="#access"
             onClick={() => setOpen(false)}
@@ -66,7 +104,18 @@ export function Header() {
             {t('navAccess')}
           </a>
         </nav>
-        <div className="ml-auto flex items-center gap-4 md:ml-0 lg:gap-[23px]">
+        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+          <button
+            data-language-control
+            id="language"
+            type="button"
+            onClick={toggleLanguage}
+            aria-label={language === 'ru' ? 'Switch to English' : 'Переключить на русский'}
+            className="flex min-h-11 items-center rounded-full px-3 font-mono text-[12px] tracking-wide transition-colors hover:bg-white/40"
+          >
+            {language.toUpperCase()}
+            <span className="ml-1 opacity-45">/ {language === 'ru' ? 'EN' : 'RU'}</span>
+          </button>
           <button
             ref={menu}
             data-menu-control
@@ -84,29 +133,23 @@ export function Header() {
                   ? 'Close menu'
                   : 'Open menu'
             }
-            className="grid size-11 place-items-center md:hidden"
+            className="grid size-11 place-items-center rounded-full md:hidden"
           >
-            {open ? <X size={22} /> : <Menu size={22} />}
-          </button>
-          <button
-            data-language-control
-            id="language"
-            type="button"
-            onClick={toggleLanguage}
-            aria-label={language === 'ru' ? 'Switch to English' : 'Переключить на русский'}
-            className="min-h-11 text-xs"
-          >
-            {language.toUpperCase()}{' '}
-            <span className="opacity-65">/ {language === 'ru' ? 'EN' : 'RU'}</span>
+            {open ? <X size={20} /> : <Menu size={20} />}
           </button>
           <a
             href="#access"
-            className="hidden min-h-[42px] items-center rounded-md bg-ink px-[17px] py-3 text-xs font-medium text-[#fbfcf6] transition-colors hover:bg-[#3c5848] md:inline-flex"
+            className="hidden min-h-[44px] items-center gap-2.5 rounded-full bg-ink px-5 text-[13.5px] font-medium text-cream shadow-[inset_0_1px_0_#ffffff1f] transition-shadow duration-300 hover:shadow-[inset_0_1px_0_#ffffff2a,0_10px_30px_-10px_#f4c36288] md:inline-flex"
           >
+            <span className="pollen-dot" aria-hidden="true" />
             {t('navAccess')}
           </a>
         </div>
-      </Container>
+        <span
+          aria-hidden="true"
+          className="scroll-progress pointer-events-none absolute inset-x-8 -bottom-px h-px bg-gradient-to-r from-transparent via-pollen to-transparent"
+        />
+      </div>
     </header>
   );
 }

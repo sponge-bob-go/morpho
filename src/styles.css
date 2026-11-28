@@ -707,6 +707,17 @@
 .reveal-line > span {
   display: block;
 }
+.type-caret {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.86em;
+  margin-left: 0.07em;
+  vertical-align: -0.08em;
+  border-radius: 1px;
+  background: var(--color-pollen);
+  box-shadow: 0 0 0.3em #f4c36299;
+  animation: caret 1.05s steps(1) infinite;
+}
 .marquee-outline {
   color: transparent;
   -webkit-text-stroke: 1.5px var(--color-ink);

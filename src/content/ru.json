@@ -156,5 +156,7 @@
   "themeLabel": "Тема",
   "themeBeige": "Бежевая",
   "themeWhite": "Белая",
-  "themeBlack": "Чёрная"
+  "themeBlack": "Чёрная",
+  "heroWatchLabel": "Агент сейчас проверяет",
+  "heroWatch": "объём FERN|кошельки MOSS|ликвидность GROVE|новости LICHEN"
 }

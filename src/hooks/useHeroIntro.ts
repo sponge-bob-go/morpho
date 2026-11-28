@@ -2,12 +2,14 @@ import { useEffect } from 'react';
 import type { RefObject } from 'react';
 
 const expo = 'cubic-bezier(0.19, 1, 0.22, 1)';
+const glyphs = 'абвгдежзиклмнопрстуфхцчшэюяabcdefghijklmnopqrstuvwxyz0123456789';
 
 /**
  * The page's one orchestrated moment. A quiet line and a counter on paper, a forest
  * curtain rising, the page lifting into view and the letters of "morpho" rising from
- * their masks. `index.html` sets `html.intro` before paint only on a plain visit with
- * motion allowed; any scroll, click or key press finishes the sequence at once.
+ * their masks; then the headline types itself behind a pollen caret while the small
+ * captions decode from random letters. `index.html` sets `html.intro` before paint only
+ * on a plain visit with motion allowed; any scroll, click or key press shows everything.
  */
 export function useHeroIntro(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -18,20 +20,35 @@ export function useHeroIntro(root: RefObject<HTMLElement | null>) {
 
     const animations: Animation[] = [];
     const timers: number[] = [];
-    let frame = 0;
+    const frames: number[] = [];
     let done = false;
     const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
+    const lines = [...hero.querySelectorAll<HTMLElement>('[data-typed-line]')];
+    const caret = hero.querySelector<HTMLElement>('[data-type-caret]');
+    const scrambles = [...hero.querySelectorAll<HTMLElement>('[data-scramble]')];
+    const finals = scrambles.map((node) => node.textContent ?? '');
+    const restore = () => {
+      lines.forEach((line) => (line.textContent = line.dataset.typedLine ?? ''));
+      if (caret && lines.length) lines[lines.length - 1].after(caret);
+      scrambles.forEach((node, index) => (node.textContent = finals[index]));
+    };
 
     const finish = () => {
       if (done) return;
       done = true;
       timers.forEach((timer) => window.clearTimeout(timer));
-      cancelAnimationFrame(frame);
+      frames.forEach((frame) => cancelAnimationFrame(frame));
       animations.forEach((animation) => animation.cancel());
+      restore();
       html.classList.remove('intro');
       events.forEach((name) => window.removeEventListener(name, finish));
     };
     events.forEach((name) => window.addEventListener(name, finish, { passive: true, once: true }));
+
+    // The headline waits, empty, behind the curtain.
+    lines.forEach((line) => (line.textContent = ''));
+    if (caret && lines[0]) lines[0].after(caret);
 
     const line = preloader.querySelector<HTMLElement>('[data-pre-line]');
     const count = preloader.querySelector<HTMLElement>('[data-pre-count]');
@@ -54,9 +71,9 @@ export function useHeroIntro(root: RefObject<HTMLElement | null>) {
     const countUp = (now: number) => {
       const progress = Math.min(1, (now - start) / 1100);
       if (count) count.textContent = String(Math.round(progress ** 0.7 * 100));
-      if (progress < 1) frame = requestAnimationFrame(countUp);
+      if (progress < 1) frames.push(requestAnimationFrame(countUp));
     };
-    frame = requestAnimationFrame(countUp);
+    frames.push(requestAnimationFrame(countUp));
 
     if (ink)
       animations.push(
@@ -67,6 +84,38 @@ export function useHeroIntro(root: RefObject<HTMLElement | null>) {
           fill: 'both',
         }),
       );
+
+    // Type the headline character by character, pausing at the end of a sentence.
+    const type = (lineIndex: number, shown: number) => {
+      const current = lines[lineIndex];
+      if (!current) return finish();
+      const text = current.dataset.typedLine ?? '';
+      if (caret && current.nextSibling !== caret) current.after(caret);
+      if (shown > text.length) {
+        timers.push(window.setTimeout(() => type(lineIndex + 1, 1), 180));
+        return;
+      }
+      current.textContent = text.slice(0, shown);
+      const char = text[shown - 1];
+      const pause = char === '.' ? 320 : char === ' ' ? 70 : 34 + Math.random() * 38;
+      timers.push(window.setTimeout(() => type(lineIndex, shown + 1), pause));
+    };
+
+    // Captions decode from random letters into their final text.
+    const decode = (node: HTMLElement, final: string, delay: number) => {
+      const begin = performance.now() + delay;
+      const tick = (now: number) => {
+        const progress = Math.max(0, Math.min(1, (now - begin) / 800));
+        const fixed = Math.floor(progress * final.length);
+        node.textContent =
+          final.slice(0, fixed) +
+          final
+            .slice(fixed)
+            .replace(/\S/g, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+        if (progress < 1) frames.push(requestAnimationFrame(tick));
+      };
+      frames.push(requestAnimationFrame(tick));
+    };
 
     timers.push(
       window.setTimeout(() => {
@@ -99,8 +148,8 @@ export function useHeroIntro(root: RefObject<HTMLElement | null>) {
             ),
           ),
         );
-        const last = animations[animations.length - 1];
-        if (last) last.onfinish = finish;
+        scrambles.forEach((node, index) => decode(node, finals[index], 1000 + index * 110));
+        timers.push(window.setTimeout(() => type(0, 1), 750));
       }, 1750),
     );
 

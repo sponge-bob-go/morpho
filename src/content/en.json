@@ -156,5 +156,7 @@
   "themeLabel": "Theme",
   "themeBeige": "Beige",
   "themeWhite": "White",
-  "themeBlack": "Black"
+  "themeBlack": "Black",
+  "heroWatchLabel": "The agent is checking",
+  "heroWatch": "FERN volume|MOSS wallets|GROVE liquidity|LICHEN news"
 }

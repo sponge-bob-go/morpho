@@ -24,6 +24,7 @@ import type { Item } from '../workspace/data';
 import { items } from '../workspace/data';
 import { seeded } from '../workspace/botany';
 import { ButterflyMark } from '../workspace/components/ui';
+import { artwork } from '../lib/assets';
 import { cn } from '../lib/cn';
 
 /*
@@ -152,9 +153,7 @@ function IconSquare({ icon: Icon, lime = false }: { icon: LucideIcon; lime?: boo
     <span
       className={cn(
         'grid size-8 shrink-0 place-items-center rounded-[10px]',
-        lime
-          ? 'bg-[var(--s-lime)] text-[var(--s-lime-ink)]'
-          : 'border border-[var(--s-line-2)] text-[var(--s-ink-2)]',
+        lime ? 'wing-fill' : 'border border-[var(--s-line-2)] text-[var(--s-ink-2)]',
       )}
     >
       <Icon size={15} strokeWidth={1.8} />
@@ -188,12 +187,7 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        'flex min-h-0 flex-col rounded-2xl border border-[var(--s-line)] bg-[var(--s-panel)]',
-        className,
-      )}
-    >
+    <section className={cn('flex min-h-0 flex-col glass rounded-2xl', className)}>
       {title && (
         <header className="flex h-14 shrink-0 items-center gap-3 px-4">
           {icon && <IconSquare icon={icon} />}
@@ -232,9 +226,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(option)}
           className={cn(
             'h-7 rounded-full px-3 text-[12px] font-medium transition-colors',
-            value === option
-              ? 'bg-[var(--s-lime)] text-[var(--s-lime-ink)]'
-              : 'text-[var(--s-ink-2)] hover:text-[var(--s-ink)]',
+            value === option ? 'wing-fill' : 'text-[var(--s-ink-2)] hover:text-[var(--s-ink)]',
           )}
         >
           {option}
@@ -252,7 +244,7 @@ function DeltaPill({ value }: { value: string }) {
         'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold',
         down
           ? 'bg-[rgb(255_107_94/0.14)] text-[var(--s-down)]'
-          : 'bg-[rgb(198_243_107/0.14)] text-[var(--s-lime)]',
+          : 'bg-[rgb(111_157_255/0.16)] text-[var(--s-lime)]',
       )}
     >
       <ArrowUp size={11} strokeWidth={2.6} className={down ? 'rotate-180' : ''} />
@@ -293,12 +285,9 @@ function Sidebar() {
     },
   ];
   return (
-    <aside
-      aria-label="Навигация"
-      className="flex h-full min-h-0 flex-col rounded-2xl border border-[var(--s-line)] bg-[var(--s-panel)] p-3"
-    >
+    <aside aria-label="Навигация" className="flex h-full min-h-0 flex-col glass rounded-2xl p-3">
       <div className="flex items-center gap-2.5 px-2 pt-1 pb-5">
-        <span className="grid size-8 place-items-center rounded-[10px] bg-[var(--s-lime)]">
+        <span className="grid size-8 place-items-center rounded-[10px] wing-fill">
           <ButterflyMark size={17} />
         </span>
         <span className="text-[15px] font-semibold tracking-[-0.02em]">Morpho</span>
@@ -597,7 +586,7 @@ function Chart({
 
       {hovered && hover !== null && (
         <div
-          className="pointer-events-none absolute z-10 w-[168px] rounded-xl border border-[var(--s-line-2)] bg-[var(--s-raised)] p-3 text-[12px] shadow-[0_12px_32px_rgb(0_0_0/0.5)]"
+          className="pointer-events-none absolute z-10 w-[168px] rounded-xl border glass-strong p-3 text-[12px] shadow-[0_12px_32px_rgb(0_0_0/0.5)]"
           style={{
             left: Math.min(plotW - 176, Math.max(8, x(hover) + 14)),
             top: Math.max(8, y(hovered.h) - 40),
@@ -688,11 +677,7 @@ function Heatmap({ token }: { token: string }) {
         <span className="ml-auto flex items-center gap-1">
           меньше
           {[0.12, 0.35, 0.6, 0.9].map((o) => (
-            <span
-              key={o}
-              className="size-2.5 rounded-[3px] bg-[var(--s-lime)]"
-              style={{ opacity: o }}
-            />
+            <span key={o} className="size-2.5 rounded-[3px] wing-fill" style={{ opacity: o }} />
           ))}
           больше
         </span>
@@ -705,7 +690,7 @@ function Heatmap({ token }: { token: string }) {
               <span
                 key={day}
                 title={`${day} ${slot}:00`}
-                className="rounded-[5px] bg-[var(--s-lime)]"
+                className="rounded-[5px] wing-fill"
                 style={{ opacity: 0.06 + cells[d][s] * 0.9 }}
               />
             ))}
@@ -743,7 +728,7 @@ function Trades({ token }: { token: string }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
       <table className="w-full text-[12.5px]">
-        <thead className="sticky top-0 bg-[var(--s-panel)] text-left text-[11.5px] text-[var(--s-ink-3)]">
+        <thead className="text-left text-[11.5px] text-[var(--s-ink-3)]">
           <tr>
             <th className="pb-2 font-normal">Кошелёк</th>
             <th className="pb-2 font-normal">Время</th>
@@ -776,7 +761,7 @@ function Trades({ token }: { token: string }) {
                   className={cn(
                     'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
                     trade.buy
-                      ? 'bg-[rgb(198_243_107/0.12)] text-[var(--s-lime)]'
+                      ? 'bg-[rgb(79_224_194/0.13)] text-[var(--s-lime)]'
                       : 'bg-[rgb(255_107_94/0.12)] text-[var(--s-down)]',
                   )}
                 >
@@ -975,11 +960,11 @@ function Agent({
                 className={cn(
                   'line-in my-2 flex w-full gap-3 rounded-xl border p-3 text-left transition-colors',
                   lit
-                    ? 'border-[var(--s-lime)] bg-[rgb(198_243_107/0.07)]'
+                    ? 'border-[var(--s-lime)] bg-[rgb(111_157_255/0.1)]'
                     : 'border-[var(--s-line)] bg-[var(--s-raised)]',
                 )}
               >
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--s-lime)] text-[11px] font-bold text-[var(--s-lime-ink)]">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full wing-fill text-[11px] font-bold text-[var(--s-lime-ink)]">
                   {mark.id}
                 </span>
                 <span>
@@ -1038,7 +1023,7 @@ function Agent({
           <button
             type="submit"
             aria-label="Отправить"
-            className="grid size-8 place-items-center rounded-full bg-[var(--s-lime)] text-[var(--s-lime-ink)]"
+            className="grid size-8 place-items-center rounded-full wing-fill"
           >
             <ArrowUp size={15} strokeWidth={2.4} />
           </button>
@@ -1072,7 +1057,19 @@ export function StudioApp() {
   };
 
   return (
-    <div className="studio grid h-dvh gap-3 overflow-hidden p-3 lg:grid-cols-[236px_minmax(0,1fr)_372px]">
+    <div className="studio isolate grid h-dvh gap-3 overflow-hidden p-3 lg:grid-cols-[236px_minmax(0,1fr)_372px]">
+      <div aria-hidden="true" className="studio-backdrop">
+        <img
+          src={artwork.wingLeft}
+          alt=""
+          style={{ left: '-6%', top: '-18%', height: '78%', transform: 'rotate(-18deg)' }}
+        />
+        <img
+          src={artwork.wingRight}
+          alt=""
+          style={{ right: '-4%', bottom: '-22%', height: '80%', transform: 'rotate(16deg)' }}
+        />
+      </div>
       <div className="hidden min-h-0 lg:block">
         <Sidebar />
       </div>
@@ -1101,7 +1098,7 @@ export function StudioApp() {
             <button
               type="button"
               onClick={() => setRunSignal((n) => n + 1)}
-              className="flex h-9 items-center gap-2 rounded-full bg-[var(--s-lime)] px-4 text-[12.5px] font-semibold text-[var(--s-lime-ink)]"
+              className="flex h-9 items-center gap-2 rounded-full wing-fill px-4 text-[12.5px] font-semibold text-[var(--s-lime-ink)]"
             >
               <Sparkles size={14} />
               Разобрать

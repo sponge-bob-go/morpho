@@ -7,7 +7,7 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   // Two pages: the landing site (prerendered) and the desktop-style workspace app.
-  build: { rollupOptions: { input: { main: 'index.html', app: 'app.html' } } },
+  build: { rollupOptions: { input: { main: 'index.html', app: 'app.html', field: 'field.html' } } },
   server: { host: '127.0.0.1', port: 4173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
 });

@@ -245,3 +245,12 @@
     transform: translateY(6px);
   }
 }
+/* Field prototype: the flying agent beats its wings. */
+.perched-fly {
+  animation: perched-fly 0.32s ease-in-out infinite alternate;
+}
+@keyframes perched-fly {
+  to {
+    transform: scaleX(0.55);
+  }
+}

@@ -43,7 +43,15 @@ function Flower({ plant, hue }: { plant: Plant; hue: string }) {
   );
 }
 
-function PlantSvg({ item, plant, perched }: { item: Grown; plant: Plant; perched: boolean }) {
+export function PlantSvg({
+  item,
+  plant,
+  perched,
+}: {
+  item: Grown;
+  plant: Plant;
+  perched: boolean;
+}) {
   const leafColor = `color-mix(in oklab, var(--plant-leaf) ${Math.round((1 - plant.dryness) * 100)}%, var(--plant-dry))`;
   return (
     <svg

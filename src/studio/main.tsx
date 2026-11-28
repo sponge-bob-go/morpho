@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { StudioApp } from './StudioApp';
 import '../styles.css';
 import '../workspace/workspace.css';
+import './studio.css';
 
 createRoot(document.getElementById('workspace')!).render(
   <StrictMode>

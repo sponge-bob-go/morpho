@@ -1,585 +1,1272 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
-import {
-  Bot,
-  ChevronDown,
-  ChevronRight,
-  FileText,
-  Folder,
-  Lightbulb,
-  Radar,
-  Search,
-  Settings,
-  X,
-} from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
+import { Bell, Check, CornerDownLeft, Search, Sparkles, X } from 'lucide-react';
 import type { Item } from '../workspace/data';
 import { items } from '../workspace/data';
 import { seeded } from '../workspace/botany';
 import { ButterflyMark } from '../workspace/components/ui';
+import { artwork } from '../lib/assets';
 import { cn } from '../lib/cn';
 
 /*
- * Morpho Studio — a code editor for markets. Explorer on the left like a file tree,
- * tokens open as editor tabs with a candlestick chart in the centre, the agent works in
- * a terminal on the right, signals and the log sit in the bottom panel.
- * Every token and number here is illustrative.
+ * Morpho Studio — a code editor for markets, laid out as floating tiles. The watchlist
+ * sits where the file tree would be, tokens open as tabs, the chart is the editor and
+ * the agent works in a terminal on the right. Its findings are drawn onto the chart
+ * as numbered marks in the iridescent blue of a morpho wing.
+ * Every token, price and wallet here is illustrative.
  */
 
 type Candle = { o: number; h: number; l: number; c: number; v: number };
+type Mark = {
+  id: number;
+  kind: 'zone' | 'level' | 'point';
+  from: number;
+  to: number;
+  price: number;
+  title: string;
+  detail: string;
+};
 
-function candles(id: string, base: number): Candle[] {
-  const random = seeded(id + 'candles');
-  let price = base;
-  return Array.from({ length: 72 }, (_, index) => {
-    const drift = Math.sin(index / 9 + random()) * 0.012 + (random() - 0.46) * 0.035;
+const N = 120;
+const basePrice: Record<string, number> = {
+  FERN: 0.04213,
+  MOSS: 0.01874,
+  GROVE: 0.00931,
+  LICHEN: 0.00312,
+  SPORE: 0.01126,
+};
+const tokens = items.filter((item) => item.view === 'signals');
+const theses = items.filter((item) => item.view === 'theses');
+const tile = 'rounded-[18px] border border-[var(--s-line)] bg-[var(--s-panel)]';
+
+/** A scripted story under the noise: quiet build-up, a pump, a pullback, a slow base. */
+function makeCandles(token: string): Candle[] {
+  const random = seeded(token + 'candles');
+  const out: Candle[] = [];
+  let price = 1;
+  for (let i = 0; i < N; i++) {
+    let drift = 0.002;
+    if (i >= 58 && i < 72) drift = 0.011;
+    if (i >= 72 && i < 86) drift = 0.027;
+    if (i >= 86 && i < 100) drift = -0.017;
+    if (i >= 100 && i < 112) drift = -0.002;
+    if (i >= 112) drift = 0.009;
     const o = price;
-    const c = Math.max(0.0001, o * (1 + drift));
-    const h = Math.max(o, c) * (1 + random() * 0.018);
-    const l = Math.min(o, c) * (1 - random() * 0.018);
+    const c = o * (1 + drift + (random() - 0.5) * 0.03);
+    const h = Math.max(o, c) * (1 + random() * 0.013);
+    const l = Math.min(o, c) * (1 - random() * 0.013);
+    const v =
+      0.35 +
+      random() * 0.5 +
+      (i >= 72 && i < 86 ? 2 + random() * 1.6 : 0) +
+      (i >= 100 && i < 112 ? 0.7 + random() * 0.5 : 0);
+    out.push({ o, h, l, c, v });
     price = c;
-    return { o, h, l, c, v: 0.3 + random() * (index > 50 ? 1.6 : 0.9) };
+  }
+  const scale = (basePrice[token] ?? 0.01) / price;
+  return out.map((d) => ({
+    o: d.o * scale,
+    h: d.h * scale,
+    l: d.l * scale,
+    c: d.c * scale,
+    v: d.v,
+  }));
+}
+
+function makeMarks(data: Candle[]): Mark[] {
+  const support = Math.min(...data.slice(98, 118).map((d) => d.l));
+  return [
+    {
+      id: 1,
+      kind: 'zone',
+      from: 72,
+      to: 85,
+      price: 0,
+      title: 'Объём ×4 без глубины',
+      detail: 'Объём вырос в четыре раза, ликвидность в пуле почти не изменилась.',
+    },
+    {
+      id: 2,
+      kind: 'point',
+      from: 74,
+      to: 74,
+      price: data[74].l,
+      title: 'Вход 7xQ…f2',
+      detail: 'Один кошелёк купил на 182 SOL за 40 минут до разгона.',
+    },
+    {
+      id: 3,
+      kind: 'zone',
+      from: 100,
+      to: 111,
+      price: 0,
+      title: 'Раздача топ-10',
+      detail: 'Крупные держатели продают в рост объёма, доля топ-10 упала с 44% до 38%.',
+    },
+    {
+      id: 4,
+      kind: 'level',
+      from: 96,
+      to: N - 1,
+      price: support,
+      title: `Опора ${fmt(support)}`,
+      detail: 'Цена трижды отскочила от этого уровня, покупатели здесь есть.',
+    },
+  ];
+}
+
+function fmt(value: number) {
+  return value < 0.01 ? value.toFixed(5) : value.toFixed(4);
+}
+const hourLabel = (index: number) =>
+  `${String((((14 - (N - 1 - index)) % 24) + 24) % 24).padStart(2, '0')}:00`;
+const deltaOf = (item: Item) => item.metrics[0]?.delta ?? '';
+const isDown = (delta: string) => delta.startsWith('−') || delta.startsWith('-');
+
+function movingAverage(data: Candle[], length: number) {
+  return data.map((_, index) => {
+    if (index < length - 1) return null;
+    let sum = 0;
+    for (let k = index - length + 1; k <= index; k++) sum += data[k].c;
+    return sum / length;
   });
 }
 
-const signals = items.filter((item) => item.view === 'signals');
-const theses = items.filter((item) => item.view === 'theses');
-const basePrice: Record<string, number> = {
-  FERN: 0.0421,
-  MOSS: 0.0187,
-  GROVE: 0.0093,
-  LICHEN: 0.0031,
-  SPORE: 0.0112,
-};
-const fmt = (value: number) => (value < 0.01 ? value.toFixed(5) : value.toFixed(4));
+function niceTicks(min: number, max: number, count: number) {
+  const raw = (max - min) / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw;
+  const ticks: number[] = [];
+  for (let t = Math.ceil(min / step) * step; t <= max; t += step) ticks.push(t);
+  return ticks;
+}
 
-function Chart({ item }: { item: Item }) {
-  const data = useMemo(() => candles(item.id, basePrice[item.token] ?? 0.01), [item]);
-  const [hover, setHover] = useState<number | null>(null);
-  const width = 960;
-  const height = 360;
-  const volumeH = 70;
-  const max = Math.max(...data.map((d) => d.h));
-  const min = Math.min(...data.map((d) => d.l));
-  const y = (value: number) => 12 + ((max - value) / (max - min)) * (height - volumeH - 30);
-  const step = width / data.length;
+function Pill({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        'h-7 rounded-full px-3 text-[12px] font-medium transition-colors',
+        on
+          ? 'bg-[var(--s-ink)] text-[var(--s-chrome)]'
+          : 'text-[var(--s-ink-2)] hover:bg-[var(--s-hover)] hover:text-[var(--s-ink)]',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ chart */
+
+function Chart({
+  data,
+  marks,
+  focus,
+  onFocus,
+}: {
+  data: Candle[];
+  marks: Mark[];
+  focus: number | null;
+  onFocus: (id: number | null) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 900, h: 420 });
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ w: entry.contentRect.width, h: entry.contentRect.height }),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const axisW = 76;
+  const timeH = 26;
+  const plotW = Math.max(100, size.w - axisW);
+  const plotH = Math.max(120, size.h - timeH);
+  const priceH = plotH * 0.8;
+  const max = Math.max(...data.map((d) => d.h)) * 1.03;
+  const min = Math.min(...data.map((d) => d.l)) * 0.97;
+  const step = plotW / data.length;
+  const x = (index: number) => (index + 0.5) * step;
+  const y = (price: number) => 72 + ((max - price) / (max - min)) * (priceH - 84);
+  const priceAt = (py: number) => max - ((py - 72) / (priceH - 84)) * (max - min);
   const vMax = Math.max(...data.map((d) => d.v));
+  const ma7 = useMemo(() => movingAverage(data, 7), [data]);
+  const ma25 = useMemo(() => movingAverage(data, 25), [data]);
+  const line = (series: (number | null)[]) =>
+    series
+      .map((value, index) =>
+        value === null
+          ? ''
+          : `${index && series[index - 1] !== null ? 'L' : 'M'}${x(index).toFixed(1)} ${y(value).toFixed(1)}`,
+      )
+      .join('');
   const last = data[data.length - 1];
-  const shown = hover === null ? last : data[hover];
+  const hoverIndex = cursor
+    ? Math.max(0, Math.min(data.length - 1, Math.floor(cursor.x / step)))
+    : null;
+  const shown = data[hoverIndex ?? data.length - 1];
+  const body = Math.max(1.5, step * 0.6);
+  const lastUp = last.c >= last.o;
+
   const move = (event: PointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    const index = Math.floor(((event.clientX - rect.left) / rect.width) * data.length);
-    setHover(Math.max(0, Math.min(data.length - 1, index)));
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    setCursor(px > plotW || py > plotH ? null : { x: px, y: py });
   };
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-4 px-5 pt-2 font-mono text-[11.5px] text-ws-ink-3">
-        <span>
-          O <b className="font-normal text-ws-ink">{fmt(shown.o)}</b>
-        </span>
-        <span>
-          H <b className="font-normal text-ws-ink">{fmt(shown.h)}</b>
-        </span>
-        <span>
-          L <b className="font-normal text-ws-ink">{fmt(shown.l)}</b>
-        </span>
-        <span>
-          C{' '}
-          <b className={cn('font-normal', shown.c >= shown.o ? 'text-ws-up' : 'text-ws-down')}>
-            {fmt(shown.c)}
-          </b>
-        </span>
-        <span>
-          Vol <b className="font-normal text-ws-ink">{(shown.v * 120).toFixed(1)}K</b>
-        </span>
-        <span className="ml-auto">
-          {hover === null ? 'последняя свеча' : `${71 - hover} ч назад`}
-        </span>
-      </div>
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
-        className="min-h-0 w-full flex-1"
-        onPointerMove={move}
-        onPointerLeave={() => setHover(null)}
-        role="img"
-        aria-label={`Демонстрационный график ${item.token}, свечи по часу`}
-      >
-        {[0.2, 0.4, 0.6, 0.8].map((row) => (
-          <line
-            key={row}
-            x1={0}
-            x2={width}
-            y1={(height - volumeH) * row}
-            y2={(height - volumeH) * row}
-            stroke="var(--ws-line)"
-            vectorEffect="non-scaling-stroke"
-          />
+    <div className="relative min-h-0 flex-1">
+      <div className="pointer-events-none absolute top-2 left-4 z-10 flex flex-wrap gap-x-3.5 text-[11.5px] text-[var(--s-ink-3)]">
+        {(
+          [
+            ['Откр.', shown.o],
+            ['Макс.', shown.h],
+            ['Мин.', shown.l],
+            ['Закр.', shown.c],
+          ] as const
+        ).map(([label, value]) => (
+          <span key={label}>
+            {label}{' '}
+            <span className={shown.c >= shown.o ? 'text-[var(--s-up)]' : 'text-[var(--s-down)]'}>
+              {fmt(value)}
+            </span>
+          </span>
         ))}
-        {data.map((d, index) => {
-          const up = d.c >= d.o;
-          const color = up ? 'var(--ws-up)' : 'var(--ws-down)';
-          const x = index * step + step / 2;
-          return (
-            <g key={index} opacity={hover === null || hover === index ? 1 : 0.55}>
-              <line
-                x1={x}
-                x2={x}
-                y1={y(d.h)}
-                y2={y(d.l)}
-                stroke={color}
-                vectorEffect="non-scaling-stroke"
-              />
+        <span>
+          Объём <span className="text-[var(--s-ink-2)]">{(shown.v * 64).toFixed(1)}K</span>
+        </span>
+        <span className="text-[#d9b64a]">MA 7</span>
+        <span className="text-[#9a87e6]">MA 25</span>
+      </div>
+      <div ref={box} className="absolute inset-0">
+        <svg
+          width={size.w}
+          height={size.h}
+          onPointerMove={move}
+          onPointerLeave={() => setCursor(null)}
+          className="block cursor-crosshair select-none"
+          role="img"
+          aria-label="Демонстрационный свечной график за 120 часов"
+        >
+          <defs>
+            <linearGradient id="wing" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stopColor="var(--s-wing-1)" />
+              <stop offset="0.55" stopColor="var(--s-wing-2)" />
+              <stop offset="1" stopColor="var(--s-wing-3)" />
+            </linearGradient>
+            <linearGradient id="zone" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="var(--s-wing-1)" stopOpacity="0.22" />
+              <stop offset="1" stopColor="var(--s-wing-3)" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+
+          {niceTicks(min, max, 6).map((tick) => (
+            <g key={tick}>
+              <line x1={0} x2={plotW} y1={y(tick)} y2={y(tick)} stroke="var(--s-line)" />
+              <text x={plotW + 12} y={y(tick) + 4} fill="var(--s-ink-3)" fontSize={11}>
+                {fmt(tick)}
+              </text>
+            </g>
+          ))}
+          {data.map((_, index) =>
+            index % 12 === 8 ? (
+              <text
+                key={index}
+                x={x(index)}
+                y={plotH + 17}
+                fill="var(--s-ink-3)"
+                fontSize={11}
+                textAnchor="middle"
+              >
+                {hourLabel(index)}
+              </text>
+            ) : null,
+          )}
+
+          {marks
+            .filter((mark) => mark.kind === 'zone')
+            .map((mark) => {
+              const left = mark.from * step;
+              const width = (mark.to - mark.from + 1) * step;
+              const lit = focus === mark.id;
+              return (
+                <g
+                  key={mark.id}
+                  className="mark-in"
+                  onPointerEnter={() => onFocus(mark.id)}
+                  onPointerLeave={() => onFocus(null)}
+                >
+                  <rect
+                    x={left}
+                    y={34}
+                    width={width}
+                    height={plotH - 34}
+                    rx={10}
+                    fill="url(#zone)"
+                    opacity={lit ? 1 : 0.6}
+                    stroke="var(--s-wing-1)"
+                    strokeOpacity={lit ? 0.7 : 0.25}
+                  />
+                </g>
+              );
+            })}
+
+          {data.map((d, index) => {
+            const h = (d.v / vMax) * (plotH - priceH - 6);
+            return (
               <rect
-                x={x - step * 0.32}
-                width={step * 0.64}
-                y={y(Math.max(d.o, d.c))}
-                height={Math.max(1, Math.abs(y(d.o) - y(d.c)))}
-                fill={color}
+                key={index}
+                x={x(index) - body / 2}
+                y={plotH - h}
+                width={body}
+                height={h}
                 rx={1}
-              />
-              <rect
-                x={x - step * 0.32}
-                width={step * 0.64}
-                y={height - (d.v / vMax) * volumeH}
-                height={(d.v / vMax) * volumeH}
-                fill={color}
+                fill={d.c >= d.o ? 'var(--s-up)' : 'var(--s-down)'}
                 opacity={0.28}
               />
-            </g>
-          );
-        })}
-        <line
-          x1={0}
-          x2={width}
-          y1={y(last.c)}
-          y2={y(last.c)}
-          stroke="var(--ws-accent)"
-          strokeDasharray="3 4"
-          vectorEffect="non-scaling-stroke"
-        />
-        {hover !== null && (
+            );
+          })}
+
+          {data.map((d, index) => {
+            const color = d.c >= d.o ? 'var(--s-up)' : 'var(--s-down)';
+            return (
+              <g key={index}>
+                <line x1={x(index)} x2={x(index)} y1={y(d.h)} y2={y(d.l)} stroke={color} />
+                <rect
+                  x={x(index) - body / 2}
+                  y={y(Math.max(d.o, d.c))}
+                  width={body}
+                  height={Math.max(1, Math.abs(y(d.o) - y(d.c)))}
+                  rx={1}
+                  fill={color}
+                />
+              </g>
+            );
+          })}
+          <path d={line(ma7)} fill="none" stroke="#d9b64a" strokeWidth={1.3} opacity={0.8} />
+          <path d={line(ma25)} fill="none" stroke="#9a87e6" strokeWidth={1.3} opacity={0.8} />
+
+          {marks.map((mark) => {
+            const lit = focus === mark.id;
+            const handlers = {
+              onPointerEnter: () => onFocus(mark.id),
+              onPointerLeave: () => onFocus(null),
+            };
+            if (mark.kind === 'level') {
+              const ly = y(mark.price);
+              return (
+                <g key={mark.id} className="mark-in" {...handlers}>
+                  <line
+                    x1={x(mark.from)}
+                    x2={plotW}
+                    y1={ly}
+                    y2={ly}
+                    stroke="url(#wing)"
+                    strokeWidth={lit ? 2.2 : 1.5}
+                    strokeDasharray="6 4"
+                  />
+                  <MarkBadge x={x(mark.from)} y={ly + 20} mark={mark} lit={lit} />
+                </g>
+              );
+            }
+            if (mark.kind === 'point') {
+              const px = x(mark.from);
+              const py = y(mark.price) + 10;
+              return (
+                <g key={mark.id} className="mark-in" {...handlers}>
+                  <circle cx={px} cy={py} r={lit ? 10 : 7} fill="var(--s-wing-2)" opacity={0.18} />
+                  <circle cx={px} cy={py} r={4} fill="url(#wing)" />
+                  <line
+                    x1={px}
+                    x2={px}
+                    y1={py + 5}
+                    y2={py + 26}
+                    stroke="var(--s-wing-2)"
+                    strokeOpacity={0.6}
+                  />
+                  <MarkBadge x={px - 12} y={py + 38} mark={mark} lit={lit} />
+                </g>
+              );
+            }
+            return (
+              <g key={`label-${mark.id}`} className="mark-in" {...handlers}>
+                <MarkBadge x={mark.from * step + 8} y={50} mark={mark} lit={lit} />
+              </g>
+            );
+          })}
+
           <line
-            x1={hover * step + step / 2}
-            x2={hover * step + step / 2}
-            y1={0}
-            y2={height}
-            stroke="var(--ws-line-strong)"
-            vectorEffect="non-scaling-stroke"
+            x1={0}
+            x2={plotW}
+            y1={y(last.c)}
+            y2={y(last.c)}
+            stroke={lastUp ? 'var(--s-up)' : 'var(--s-down)'}
+            strokeDasharray="1 3"
           />
-        )}
-      </svg>
+          <AxisTag
+            x={plotW}
+            y={y(last.c)}
+            fill={lastUp ? 'var(--s-up)' : 'var(--s-down)'}
+            ink="#04120b"
+          >
+            {fmt(last.c)}
+          </AxisTag>
+
+          {cursor && hoverIndex !== null && (
+            <g pointerEvents="none">
+              <line
+                x1={x(hoverIndex)}
+                x2={x(hoverIndex)}
+                y1={0}
+                y2={plotH}
+                stroke="var(--s-ink-3)"
+                strokeDasharray="3 3"
+              />
+              {cursor.y < priceH && (
+                <>
+                  <line
+                    x1={0}
+                    x2={plotW}
+                    y1={cursor.y}
+                    y2={cursor.y}
+                    stroke="var(--s-ink-3)"
+                    strokeDasharray="3 3"
+                  />
+                  <AxisTag x={plotW} y={cursor.y} fill="var(--s-ink)" ink="var(--s-chrome)">
+                    {fmt(priceAt(cursor.y))}
+                  </AxisTag>
+                </>
+              )}
+              <rect
+                x={x(hoverIndex) - 27}
+                y={plotH + 3}
+                width={54}
+                height={20}
+                rx={10}
+                fill="var(--s-ink)"
+              />
+              <text
+                x={x(hoverIndex)}
+                y={plotH + 17}
+                fill="var(--s-chrome)"
+                fontSize={11}
+                fontWeight={600}
+                textAnchor="middle"
+              >
+                {hourLabel(hoverIndex)}
+              </text>
+            </g>
+          )}
+        </svg>
+      </div>
     </div>
   );
 }
 
-type Line = { kind: 'cmd' | 'ok' | 'out' | 'warn' | 'muted'; text: string };
+function AxisTag({
+  x,
+  y,
+  fill,
+  ink,
+  children,
+}: {
+  x: number;
+  y: number;
+  fill: string;
+  ink: string;
+  children: ReactNode;
+}) {
+  return (
+    <g pointerEvents="none">
+      <rect x={x + 4} y={y - 11} width={68} height={22} rx={11} fill={fill} />
+      <text x={x + 38} y={y + 4} fill={ink} fontSize={11} fontWeight={650} textAnchor="middle">
+        {children}
+      </text>
+    </g>
+  );
+}
 
-function script(item: Item, question: string): Line[] {
-  const supports = item.evidence.filter((e) => e.verdict === 'supports').length;
-  const against = item.evidence.filter((e) => e.verdict === 'contradicts').length;
+function MarkBadge({ x, y, mark, lit }: { x: number; y: number; mark: Mark; lit: boolean }) {
+  const width = 34 + mark.title.length * 6.5;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect
+        x={0}
+        y={-13}
+        width={width}
+        height={26}
+        rx={13}
+        fill={lit ? '#18233a' : 'rgb(10 14 22 / 0.92)'}
+        stroke="url(#wing)"
+        strokeWidth={lit ? 1.6 : 1}
+      />
+      <circle cx={13} cy={0} r={9} fill="url(#wing)" />
+      <text x={13} y={4} fill="#061023" fontSize={11} fontWeight={750} textAnchor="middle">
+        {mark.id}
+      </text>
+      <text x={28} y={4.2} fill="var(--s-ink)" fontSize={12} fontWeight={500}>
+        {mark.title}
+      </text>
+    </g>
+  );
+}
+
+/* ------------------------------------------------------------------ agent */
+
+type Step =
+  | { kind: 'ask'; text: string }
+  | { kind: 'tool'; name: string; args: string; ms: number }
+  | { kind: 'finding'; mark: number }
+  | { kind: 'verdict'; text: string; confidence: number }
+  | { kind: 'note'; text: string };
+
+function plan(item: Item, question: string, marks: Mark[]): Step[] {
   return [
-    { kind: 'cmd', text: question },
-    { kind: 'muted', text: `→ morpho.analyze_token ${item.token} --window 24h` },
+    { kind: 'ask', text: question },
+    { kind: 'tool', name: 'market.candles', args: `${item.token} 1h ×120`, ms: 212 },
+    { kind: 'tool', name: 'pool.depth', args: item.token, ms: 348 },
+    { kind: 'finding', mark: marks[0].id },
+    { kind: 'tool', name: 'wallets.flow', args: `${item.token} --top 10`, ms: 611 },
+    { kind: 'finding', mark: marks[1].id },
+    { kind: 'finding', mark: marks[2].id },
+    { kind: 'tool', name: 'levels.detect', args: `${item.token} 1h`, ms: 154 },
+    { kind: 'finding', mark: marks[3].id },
     {
-      kind: 'ok',
-      text: `✓ объём ${item.metrics[0]?.value ?? '—'} (${item.metrics[0]?.delta ?? '—'}), ликвидность ${item.metrics[1]?.value ?? '—'}`,
+      kind: 'verdict',
+      text: 'Рост держится на одном кошельке и раздаче крупных держателей. Новый спрос не доказан: ждать закрепления над опорой и проверить, кто покупает после 7xQ…f2.',
+      confidence: 38,
     },
-    { kind: 'muted', text: `→ morpho.wallet_activity ${item.token} --top 10` },
-    {
-      kind: 'ok',
-      text: `✓ кошельки ${item.metrics[2]?.value ?? '—'}, топ-10 держат ${item.metrics[3]?.value ?? '—'}`,
-    },
-    { kind: 'muted', text: '→ news.context --since 48h' },
-    { kind: 'ok', text: '✓ 3 упоминания, без подтверждённых событий' },
-    {
-      kind: 'out',
-      text: `Итог: аргументов за — ${supports}, против — ${against}. ${against >= supports ? 'Вывод о новом спросе преждевременный.' : 'Спрос выглядит устойчивее, но нужна проверка переводов.'}`,
-    },
-    { kind: 'warn', text: 'демо: агент и рыночные данные не подключены' },
+    { kind: 'note', text: 'Демо: агент и рыночные данные не подключены.' },
   ];
 }
 
-function AgentTerminal({ item }: { item: Item }) {
-  const [lines, setLines] = useState<Line[]>([
-    { kind: 'muted', text: 'Morpho agent 0.1 · MCP: analyze_token, wallet_activity, news.context' },
-    { kind: 'muted', text: 'Введите вопрос или /help' },
-  ]);
-  const [input, setInput] = useState('');
+function Agent({
+  item,
+  marks,
+  revealed,
+  focus,
+  onFocus,
+  onReveal,
+  onBusy,
+}: {
+  item: Item;
+  marks: Mark[];
+  revealed: number;
+  focus: number | null;
+  onFocus: (id: number | null) => void;
+  onReveal: (count: number) => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const [steps, setSteps] = useState<Step[]>([]);
   const [busy, setBusy] = useState(false);
+  const [input, setInput] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+
   useEffect(() => {
-    scroll.current?.scrollTo({ top: 1e6 });
-  }, [lines]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+    scroll.current?.scrollTo({ top: scroll.current.scrollHeight, behavior: 'smooth' });
+  }, [steps]);
+  useEffect(() => {
+    const list = timers.current;
+    return () => list.forEach(clearTimeout);
+  }, []);
 
   const run = (raw: string) => {
     const text = raw.trim();
     if (!text || busy) return;
-    if (text === '/help') {
-      setLines((v) => [
-        ...v,
-        { kind: 'cmd', text },
-        {
-          kind: 'out',
-          text: '/analyze — разобрать открытый токен · /clear — очистить · любой вопрос — агенту',
-        },
-      ]);
-      return;
-    }
-    if (text === '/clear') return setLines([]);
-    const out = script(item, text === '/analyze' ? `Разбери ${item.token}` : text);
+    const script = plan(item, text, marks);
+    let at = 0;
+    let found = 0;
+    setSteps((value) => [...value, script[0]]);
     setBusy(true);
-    out.forEach((line, index) =>
+    onBusy(true);
+    script.slice(1).forEach((step, index) => {
+      at += step.kind === 'tool' ? step.ms + 260 : 560;
       timers.current.push(
         window.setTimeout(() => {
-          setLines((v) => [...v, line]);
-          if (index === out.length - 1) setBusy(false);
-        }, index * 380),
-      ),
-    );
+          setSteps((value) => [...value, step]);
+          if (step.kind === 'finding') onReveal(++found);
+          if (index === script.length - 2) {
+            setBusy(false);
+            onBusy(false);
+          }
+        }, at),
+      );
+    });
   };
 
-  const color: Record<Line['kind'], string> = {
-    cmd: 'text-ws-ink',
-    ok: 'text-ws-up',
-    out: 'text-ws-ink',
-    warn: 'text-ws-new',
-    muted: 'text-ws-ink-3',
-  };
+  const markById = (id: number) => marks.find((mark) => mark.id === id)!;
+
   return (
-    <aside aria-label="Терминал агента" className="flex h-full flex-col bg-ws-sunken">
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-ws-line px-3 text-[12px]">
-        <ButterflyMark size={12} />
-        <span className="font-medium">Агент</span>
-        <span className="text-ws-ink-3">терминал</span>
-        <span className="ml-auto flex items-center gap-1.5 text-ws-ink-3">
-          <span
-            className={cn('size-1.5 rounded-full', busy ? 'animate-pulse bg-ws-new' : 'bg-ws-up')}
-          />
-          {busy ? 'работает' : 'готов'}
+    <aside
+      aria-label="Терминал агента"
+      className={cn(tile, 'flex h-full min-h-0 flex-col overflow-hidden')}
+    >
+      <header className="flex h-14 shrink-0 items-center gap-3 px-4">
+        <span className="wing-bar grid size-8 place-items-center rounded-full text-[#061023]">
+          <Sparkles size={15} strokeWidth={2} />
         </span>
-      </div>
-      <div className="flex flex-wrap gap-1.5 border-b border-ws-line px-3 py-2">
-        {['/analyze', `Кто стоит за объёмом ${item.token}?`, 'Чего не хватает для вывода?'].map(
-          (q) => (
-            <button
-              key={q}
-              type="button"
-              disabled={busy}
-              onClick={() => run(q)}
-              className="rounded-md border border-ws-line-strong px-2 py-0.5 font-mono text-[11px] text-ws-ink-2 hover:border-ws-accent disabled:opacity-50"
-            >
-              {q}
-            </button>
-          ),
-        )}
-      </div>
+        <span>
+          <span className="block text-[13.5px] leading-tight font-semibold">Агент</span>
+          <span className="block text-[11.5px] text-[var(--s-ink-3)]">
+            morpho-research, 4 инструмента
+          </span>
+        </span>
+        <span className="ml-auto flex items-center gap-1.5 rounded-full bg-[var(--s-raised)] px-2.5 py-1 text-[11.5px] text-[var(--s-ink-2)]">
+          <span
+            className={cn(
+              'size-1.5 rounded-full',
+              busy ? 'live-dot bg-[var(--s-wing-2)]' : 'bg-[var(--s-up)]',
+            )}
+          />
+          {busy ? 'Анализирует' : 'Готов'}
+        </span>
+      </header>
+
       <div
         ref={scroll}
-        className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-3 font-mono text-[12px] leading-[1.6]"
+        className="mono min-h-0 flex-1 overflow-y-auto border-t border-[var(--s-line)] px-4 py-4 text-[12px] leading-[1.7]"
         aria-live="polite"
       >
-        {lines.map((line, index) => (
-          <div key={index} className={cn('ws-enter whitespace-pre-wrap', color[line.kind])}>
-            {line.kind === 'cmd' && <span className="text-ws-accent">morpho › </span>}
-            {line.text}
+        {steps.length === 0 && (
+          <div className="font-[Onest]">
+            <p className="text-[13px] leading-relaxed text-[var(--s-ink-2)]">
+              Агент читает свечи, пул и кошельки {item.token} и отмечает находки прямо на графике.
+            </p>
+            <div className="mt-4 grid gap-2">
+              {[
+                [`/analyze ${item.token}`, 'Полный разбор с пометками'],
+                ['Кто стоит за ростом объёма?', 'Потоки крупных кошельков'],
+                ['Где покупатели?', 'Уровни и опоры'],
+              ].map(([command, hint]) => (
+                <button
+                  key={command}
+                  type="button"
+                  onClick={() => run(command)}
+                  className="rounded-xl bg-[var(--s-raised)] px-3.5 py-3 text-left transition-colors hover:bg-[#182030]"
+                >
+                  <span className="mono block text-[12.5px] text-[var(--s-ink)]">{command}</span>
+                  <span className="block text-[11.5px] text-[var(--s-ink-3)]">{hint}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        ))}
+        )}
+
+        {steps.map((step, index) => {
+          if (step.kind === 'ask')
+            return (
+              <div key={index} className="line-in mb-3 flex justify-end">
+                <span className="max-w-[85%] rounded-2xl rounded-br-md bg-[var(--s-ink)] px-3.5 py-2 font-[Onest] text-[12.5px] text-[var(--s-chrome)]">
+                  {step.text}
+                </span>
+              </div>
+            );
+          if (step.kind === 'tool')
+            return (
+              <div key={index} className="line-in flex items-center gap-2 text-[var(--s-ink-3)]">
+                <Check size={12} className="shrink-0 text-[var(--s-up)]" />
+                <span className="text-[var(--s-ink-2)]">{step.name}</span>
+                <span className="truncate">{step.args}</span>
+                <span className="ml-auto shrink-0">{step.ms} мс</span>
+              </div>
+            );
+          if (step.kind === 'finding') {
+            const mark = markById(step.mark);
+            const lit = focus === mark.id;
+            return (
+              <button
+                key={index}
+                type="button"
+                onPointerEnter={() => onFocus(mark.id)}
+                onPointerLeave={() => onFocus(null)}
+                onFocus={() => onFocus(mark.id)}
+                onBlur={() => onFocus(null)}
+                className={cn(
+                  'line-in my-2 flex w-full gap-3 rounded-xl border px-3 py-3 text-left font-[Onest] transition-colors',
+                  lit
+                    ? 'border-[var(--s-wing-1)] bg-[rgb(61_123_255/0.12)]'
+                    : 'border-transparent bg-[var(--s-raised)]',
+                )}
+              >
+                <span className="wing-bar grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold text-[#061023]">
+                  {mark.id}
+                </span>
+                <span>
+                  <span className="block text-[13px] font-medium text-[var(--s-ink)]">
+                    {mark.title}
+                  </span>
+                  <span className="mt-0.5 block text-[12px] leading-snug text-[var(--s-ink-2)]">
+                    {mark.detail}
+                  </span>
+                </span>
+              </button>
+            );
+          }
+          if (step.kind === 'verdict')
+            return (
+              <div key={index} className="line-in wing-ring mt-3 rounded-2xl p-4 font-[Onest]">
+                <div className="text-[12px] text-[var(--s-ink-3)]">Вывод агента</div>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--s-ink)]">
+                  {step.text}
+                </p>
+                <div className="mt-3 flex items-center gap-3 text-[11.5px] text-[var(--s-ink-3)]">
+                  Уверенность
+                  <span className="h-1.5 flex-1 rounded-full bg-[var(--s-line-2)]">
+                    <span
+                      className="wing-bar block h-full rounded-full"
+                      style={{ width: `${step.confidence}%` }}
+                    />
+                  </span>
+                  <span className="font-semibold text-[var(--s-ink)]">{step.confidence}%</span>
+                </div>
+              </div>
+            );
+          return (
+            <div
+              key={index}
+              className="line-in mt-3 font-[Onest] text-[11.5px] text-[var(--s-warn)]"
+            >
+              {step.text}
+            </div>
+          );
+        })}
+
+        {busy && (
+          <div className="mt-1 flex items-center gap-2 text-[var(--s-ink-3)]">
+            <span className="spin size-3 rounded-full border border-[var(--s-wing-2)] border-t-transparent" />
+            работает…
+          </div>
+        )}
       </div>
+
       <form
-        className="flex items-center gap-2 border-t border-ws-line px-3 py-2.5 font-mono text-[12.5px]"
+        className="shrink-0 p-3"
         onSubmit={(event) => {
           event.preventDefault();
           run(input);
           setInput('');
         }}
       >
-        <span className="text-ws-accent">morpho ›</span>
-        <input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder={busy ? 'агент работает…' : 'спросите или /help'}
-          aria-label="Команда агенту"
-          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ws-ink-3"
-        />
+        <div className="flex items-center gap-2 rounded-full border border-[var(--s-line-2)] bg-[var(--s-chrome)] py-1.5 pr-1.5 pl-4 focus-within:border-[var(--s-wing-1)]">
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder={busy ? 'Агент работает' : `Спросите про ${item.token} или /analyze`}
+            aria-label="Сообщение агенту"
+            className="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-[var(--s-ink-3)]"
+          />
+          <button
+            type="submit"
+            aria-label="Отправить"
+            className="wing-bar grid size-7 place-items-center rounded-full text-[#061023]"
+          >
+            <CornerDownLeft size={13} strokeWidth={2.2} />
+          </button>
+        </div>
+        <div className="mt-2 px-2 text-[11px] text-[var(--s-ink-3)]">
+          Пометок на графике: {revealed} из 4
+        </div>
       </form>
     </aside>
   );
 }
 
-function TreeGroup({
-  title,
-  list,
-  active,
-  onOpen,
-}: {
-  title: string;
-  list: Item[];
-  active: string;
-  onOpen: (id: string) => void;
-}) {
-  const [open, setOpen] = useState(true);
+/* ------------------------------------------------------------------ panels */
+
+function Sparkline({ token, down, width = 56 }: { token: string; down: boolean; width?: number }) {
+  const points = useMemo(() => {
+    const data = makeCandles(token).slice(-40);
+    const lo = Math.min(...data.map((d) => d.c));
+    const hi = Math.max(...data.map((d) => d.c));
+    return data
+      .map((d, i) => `${(i / 39) * width},${17 - ((d.c - lo) / (hi - lo)) * 15}`)
+      .join(' ');
+  }, [token, width]);
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="flex h-6 w-full items-center gap-1 px-2 text-[11.5px] font-semibold tracking-wide text-ws-ink-2"
-      >
-        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        <Folder size={13} className="text-ws-ink-3" />
-        {title}
-      </button>
-      {open &&
-        list.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onOpen(item.id)}
-            className={cn(
-              'flex h-6 w-full items-center gap-2 pr-2 pl-7 text-left text-[12.5px]',
-              active === item.id ? 'bg-ws-selected text-ws-ink' : 'text-ws-ink-2 hover:bg-ws-hover',
-            )}
-          >
-            <FileText size={13} style={{ color: item.hue }} />
-            <span className="truncate">
-              {item.token}
-              <span className="text-ws-ink-3">.{item.view === 'theses' ? 'thesis' : 'sol'}</span>
-            </span>
-            <span
-              className={cn(
-                'ml-auto font-mono text-[10.5px]',
-                item.metrics[0]?.delta?.startsWith('−') ? 'text-ws-down' : 'text-ws-up',
-              )}
-            >
-              {item.view === 'signals' ? item.metrics[0]?.delta : ''}
-            </span>
-          </button>
-        ))}
-    </div>
+    <svg width={width} height={19} aria-hidden="true" className="shrink-0">
+      <polyline
+        points={points}
+        fill="none"
+        stroke={down ? 'var(--s-down)' : 'var(--s-up)'}
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
+
+function Watchlist({ active, onOpen }: { active: string; onOpen: (id: string) => void }) {
+  const row = (item: Item, thesis = false) => {
+    const delta = deltaOf(item);
+    const on = active === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => onOpen(item.id)}
+        className={cn(
+          'flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors',
+          on
+            ? 'bg-[var(--s-raised)] shadow-[inset_0_0_0_1px_var(--s-line-2)]'
+            : 'hover:bg-[var(--s-hover)]',
+        )}
+      >
+        <span
+          className="grid size-7 shrink-0 place-items-center rounded-full text-[10.5px] font-bold text-[#0a0e16]"
+          style={{ background: item.hue }}
+        >
+          {item.token[0]}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12.5px] font-semibold">{item.token}</span>
+          <span className="block truncate text-[11px] text-[var(--s-ink-3)]">
+            {thesis ? 'гипотеза' : fmt(basePrice[item.token] ?? 0.01)}
+          </span>
+        </span>
+        {!thesis && (
+          <span className="text-right">
+            <Sparkline token={item.token} down={isDown(delta)} width={44} />
+            <span
+              className={cn(
+                'block text-[11.5px] font-medium',
+                isDown(delta) ? 'text-[var(--s-down)]' : 'text-[var(--s-up)]',
+              )}
+            >
+              {delta}
+            </span>
+          </span>
+        )}
+      </button>
+    );
+  };
+  return (
+    <aside aria-label="Список наблюдения" className={cn(tile, 'flex h-full min-h-0 flex-col')}>
+      <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <h2 className="text-[13.5px] font-semibold">Отслеживаю</h2>
+        <span className="rounded-full bg-[var(--s-raised)] px-2 py-0.5 text-[11px] text-[var(--s-ink-2)]">
+          {tokens.length}
+        </span>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-2">
+        {tokens.map((item) => row(item))}
+        <h2 className="px-3 pt-5 pb-2 text-[13.5px] font-semibold">Гипотезы</h2>
+        {theses.map((item) => row(item, true))}
+      </div>
+      <div className="m-2 rounded-2xl bg-[var(--s-raised)] p-3.5">
+        <div className="text-[12.5px] font-semibold">Сигнал недели</div>
+        <p className="mt-1 text-[11.5px] leading-snug text-[var(--s-ink-3)]">
+          LICHEN: объём +240% при ликвидности $41K. Проверить до входа.
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+function BottomPanel({ item, focus }: { item: Item; focus: number | null }) {
+  const [tab, setTab] = useState<'trades' | 'holders' | 'signals'>('trades');
+  const trades = useMemo(() => {
+    const random = seeded(item.token + 'tape');
+    const price = basePrice[item.token] ?? 0.01;
+    return Array.from({ length: 30 }, (_, index) => {
+      const buy = random() > 0.45;
+      const wallet = Math.floor(random() * 0xffffff)
+        .toString(16)
+        .padStart(6, '0');
+      return {
+        time: `14:${String(59 - index * 2).padStart(2, '0')}`,
+        buy,
+        price: price * (1 + (random() - 0.5) * 0.02),
+        sol: (random() ** 2 * 40 + 0.2).toFixed(2),
+        wallet: `${wallet.slice(0, 3)}…${wallet.slice(-2)}`,
+      };
+    });
+  }, [item.token]);
+  const holders = [11.2, 6.8, 5.1, 3.9, 3.1, 2.4, 1.9, 1.6, 1.2, 0.9];
+
+  return (
+    <section
+      aria-label="Детали"
+      className={cn(tile, 'flex h-[230px] shrink-0 flex-col overflow-hidden')}
+    >
+      <div className="flex h-12 shrink-0 items-center gap-1 px-3">
+        <Pill on={tab === 'trades'} onClick={() => setTab('trades')}>
+          Сделки
+        </Pill>
+        <Pill on={tab === 'holders'} onClick={() => setTab('holders')}>
+          Держатели
+        </Pill>
+        <Pill on={tab === 'signals'} onClick={() => setTab('signals')}>
+          Аргументы
+        </Pill>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 text-[12px]">
+        {tab === 'trades' && (
+          <table className="w-full">
+            <thead className="sticky top-0 bg-[var(--s-panel)] text-left text-[11.5px] text-[var(--s-ink-3)]">
+              <tr>
+                <th className="py-1.5 font-normal">Время</th>
+                <th className="font-normal">Сторона</th>
+                <th className="text-right font-normal">Цена</th>
+                <th className="text-right font-normal">SOL</th>
+                <th className="pl-8 font-normal">Кошелёк</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trades.map((trade, index) => (
+                <tr key={index} className="hover:bg-[var(--s-hover)]">
+                  <td className="py-1 text-[var(--s-ink-3)]">{trade.time}</td>
+                  <td>
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-px text-[11px] font-medium',
+                        trade.buy
+                          ? 'bg-[rgb(46_189_133/0.13)] text-[var(--s-up)]'
+                          : 'bg-[rgb(246_70_93/0.13)] text-[var(--s-down)]',
+                      )}
+                    >
+                      {trade.buy ? 'Покупка' : 'Продажа'}
+                    </span>
+                  </td>
+                  <td className="text-right">{fmt(trade.price)}</td>
+                  <td className="text-right font-medium">{trade.sol}</td>
+                  <td className="mono pl-8 text-[var(--s-ink-2)]">{trade.wallet}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {tab === 'holders' && (
+          <ul className="grid gap-2 py-2">
+            {holders.map((share, index) => {
+              const flagged = index === 0;
+              return (
+                <li key={index} className="flex items-center gap-3">
+                  <span
+                    className={cn(
+                      'mono w-16',
+                      flagged ? 'wing-text font-semibold' : 'text-[var(--s-ink-2)]',
+                    )}
+                  >
+                    {flagged
+                      ? '7xQ…f2'
+                      : `${(index * 2741 + 4096).toString(16).slice(0, 3)}…${index}a`}
+                  </span>
+                  <span className="h-2 flex-1 rounded-full bg-[var(--s-raised)]">
+                    <span
+                      className={cn(
+                        'block h-full rounded-full',
+                        flagged ? 'wing-bar' : 'bg-[var(--s-ink-3)]',
+                      )}
+                      style={{
+                        width: `${(share / 12) * 100}%`,
+                        opacity: flagged && focus === 2 ? 1 : flagged ? 0.85 : 0.55,
+                      }}
+                    />
+                  </span>
+                  <span className="w-12 text-right">{share}%</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {tab === 'signals' && (
+          <ul className="py-1">
+            {item.evidence.map((entry) => (
+              <li key={entry.text} className="flex items-center gap-4 py-1.5">
+                <span
+                  className={cn(
+                    'w-20 shrink-0 rounded-full px-2 py-px text-center text-[11px] font-medium',
+                    entry.verdict === 'supports'
+                      ? 'bg-[rgb(46_189_133/0.13)] text-[var(--s-up)]'
+                      : entry.verdict === 'contradicts'
+                        ? 'bg-[rgb(246_70_93/0.13)] text-[var(--s-down)]'
+                        : 'bg-[rgb(240_185_11/0.13)] text-[var(--s-warn)]',
+                  )}
+                >
+                  {entry.verdict === 'supports'
+                    ? 'За'
+                    : entry.verdict === 'contradicts'
+                      ? 'Против'
+                      : 'Открыто'}
+                </span>
+                <span className="flex-1">{entry.text}</span>
+                <span className="mono text-[11.5px] text-[var(--s-ink-3)]">{entry.source}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ app */
 
 export function StudioApp() {
   const [tabs, setTabs] = useState(['SIG-142', 'SIG-141', 'SIG-139']);
   const [active, setActive] = useState('SIG-142');
-  const [panel, setPanel] = useState<'signals' | 'log'>('signals');
-  const item = items.find((entry) => entry.id === active) ?? items[0];
-  useEffect(() => {
-    if (!document.body.dataset.theme) document.body.dataset.theme = 'black';
-  }, []);
+  const [revealed, setRevealed] = useState(0);
+  const [showMarks, setShowMarks] = useState(true);
+  const [focus, setFocus] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [frame, setFrame] = useState('1ч');
+  const item = items.find((entry) => entry.id === active) ?? tokens[0];
+  const data = useMemo(() => makeCandles(item.token), [item.token]);
+  const marks = useMemo(() => makeMarks(data), [data]);
+  const visible = showMarks ? marks.slice(0, revealed) : [];
+  const delta = deltaOf(item);
+
   const open = (id: string) => {
     setTabs((value) => (value.includes(id) ? value : [...value, id]));
     setActive(id);
+    setRevealed(0);
   };
   const close = (id: string) => {
     const next = tabs.filter((tab) => tab !== id);
+    if (!next.length) return;
     setTabs(next);
-    if (active === id && next.length) setActive(next[next.length - 1]);
+    if (active === id) open(next[next.length - 1]);
   };
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-ws-chrome text-ws-ink">
-      {/* Title bar */}
-      <header className="drag flex h-9 shrink-0 items-center gap-3 border-b border-ws-line px-3 text-[12px]">
-        <ButterflyMark size={14} />
-        <span className="font-semibold">Morpho Studio</span>
-        <span className="rounded bg-ws-sunken px-1.5 text-[10.5px] text-ws-ink-3">демо</span>
-        <div className="no-drag mx-auto flex h-6 w-[min(420px,40vw)] items-center gap-2 rounded-md border border-ws-line bg-ws-sheet px-2 text-ws-ink-3">
-          <Search size={12} /> Поиск токена или команды
-          <span className="ml-auto font-mono text-[10.5px]">Ctrl K</span>
-        </div>
+    <div className="studio flex h-dvh flex-col gap-2 overflow-hidden p-2">
+      {/* top bar */}
+      <header className="drag flex h-12 shrink-0 items-center gap-3 px-2">
+        <span className="flex items-center gap-2.5 pr-3">
+          <span className="grid size-8 place-items-center rounded-xl bg-[var(--s-raised)]">
+            <ButterflyMark size={16} />
+          </span>
+          <span className="text-[14px] font-semibold tracking-[-0.015em]">Morpho Studio</span>
+        </span>
+        <nav className="no-drag hidden items-center gap-1 rounded-full border border-[var(--s-line)] bg-[var(--s-panel)] p-1 md:flex">
+          <Pill on onClick={() => undefined}>
+            Рынок
+          </Pill>
+          <Pill on={false} onClick={() => undefined}>
+            Гипотезы
+          </Pill>
+          <Pill on={false} onClick={() => undefined}>
+            Агенты
+          </Pill>
+        </nav>
+        <label className="no-drag mx-auto hidden h-9 w-[min(380px,32vw)] items-center gap-2 rounded-full border border-[var(--s-line)] bg-[var(--s-panel)] px-4 text-[var(--s-ink-3)] lg:flex">
+          <Search size={14} />
+          <input
+            placeholder="Токен, кошелёк или команда"
+            aria-label="Поиск"
+            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-[var(--s-ink)] outline-none placeholder:text-[var(--s-ink-3)]"
+          />
+          <kbd className="rounded-md bg-[var(--s-raised)] px-1.5 text-[10.5px]">Ctrl K</kbd>
+        </label>
+        <span className="no-drag ml-auto flex items-center gap-2">
+          <span className="flex h-9 items-center gap-2 rounded-full border border-[var(--s-line)] bg-[var(--s-panel)] px-3.5 text-[11.5px] text-[var(--s-ink-2)]">
+            <span className="live-dot size-1.5 rounded-full bg-[var(--s-up)]" />
+            Solana, слот 287 441 902
+          </span>
+          <span className="flex h-9 items-center rounded-full border border-[rgb(240_185_11/0.3)] px-3.5 text-[11.5px] text-[var(--s-warn)]">
+            Демо-данные
+          </span>
+          <span className="grid size-9 place-items-center rounded-full border border-[var(--s-line)] bg-[var(--s-panel)] text-[var(--s-ink-2)]">
+            <Bell size={15} />
+          </span>
+        </span>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        {/* Activity bar */}
-        <nav
-          aria-label="Разделы"
-          className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-ws-line py-2 text-ws-ink-3"
-        >
-          {[Radar, Lightbulb, Bot].map((Icon, index) => (
-            <span
-              key={index}
-              className={cn(
-                'grid size-8 place-items-center rounded-md',
-                index === 0 && 'bg-ws-hover text-ws-ink',
-              )}
+      <div className="grid min-h-0 flex-1 gap-2 lg:grid-cols-[256px_minmax(0,1fr)_392px]">
+        <div className="hidden min-h-0 lg:block">
+          <Watchlist active={active} onOpen={open} />
+        </div>
+
+        <main className="flex min-h-0 min-w-0 flex-col gap-2">
+          {/* hero: the token, centred */}
+          <section className={cn(tile, 'relative shrink-0 overflow-hidden')}>
+            <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
+            <img
+              src={artwork.wingLeft}
+              alt=""
+              aria-hidden="true"
+              className="hero-wing pointer-events-none absolute top-1/2 left-[6%] h-[150%] -translate-y-1/2 -rotate-12"
+            />
+            <img
+              src={artwork.wingRight}
+              alt=""
+              aria-hidden="true"
+              className="hero-wing pointer-events-none absolute top-1/2 right-[6%] h-[150%] -translate-y-1/2 rotate-12"
+            />
+
+            <div
+              role="tablist"
+              aria-label="Открытые токены"
+              className="relative flex items-center gap-1 px-3 pt-3"
             >
-              <Icon size={17} strokeWidth={1.6} />
-            </span>
-          ))}
-          <span className="mt-auto grid size-8 place-items-center">
-            <Settings size={17} strokeWidth={1.6} />
-          </span>
-        </nav>
-
-        {/* Explorer */}
-        <aside
-          aria-label="Проводник"
-          className="w-[230px] shrink-0 overflow-y-auto border-r border-ws-line py-2"
-        >
-          <div className="px-3 pb-2 text-[11px] font-semibold tracking-wider text-ws-ink-3">
-            ПРОВОДНИК
-          </div>
-          <TreeGroup title="signals" list={signals} active={active} onOpen={open} />
-          <TreeGroup title="theses" list={theses} active={active} onOpen={open} />
-        </aside>
-
-        {/* Editor */}
-        <main className="flex min-w-0 flex-1 flex-col bg-ws-sheet">
-          <div
-            role="tablist"
-            className="flex h-9 shrink-0 items-stretch overflow-x-auto border-b border-ws-line bg-ws-chrome"
-          >
-            {tabs.map((id) => {
-              const tab = items.find((entry) => entry.id === id)!;
-              return (
-                <div
-                  key={id}
-                  className={cn(
-                    'group flex items-center gap-2 border-r border-ws-line pr-1.5 pl-3 text-[12.5px]',
-                    active === id
-                      ? 'bg-ws-sheet text-ws-ink shadow-[inset_0_1px_0_var(--ws-accent)]'
-                      : 'text-ws-ink-3',
-                  )}
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={active === id}
-                    onClick={() => setActive(id)}
-                    className="flex items-center gap-2"
+              {tabs.map((id) => {
+                const tab = items.find((entry) => entry.id === id)!;
+                const on = active === id;
+                return (
+                  <div
+                    key={id}
+                    className={cn(
+                      'group flex h-8 items-center gap-1 rounded-full pr-1 pl-3 text-[12px] transition-colors',
+                      on
+                        ? 'bg-[var(--s-raised)] text-[var(--s-ink)] shadow-[inset_0_0_0_1px_var(--s-line-2)]'
+                        : 'text-[var(--s-ink-3)] hover:text-[var(--s-ink-2)]',
+                    )}
                   >
-                    <span className="size-2 rounded-full" style={{ background: tab.hue }} />
-                    {tab.token}
-                    <span className="text-ws-ink-3">
-                      .{tab.view === 'theses' ? 'thesis' : 'sol'}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Закрыть ${tab.token}`}
-                    onClick={() => close(id)}
-                    className="grid size-5 place-items-center rounded opacity-0 group-hover:opacity-100 hover:bg-ws-hover"
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => open(id)}
+                      className="flex items-center gap-2 font-medium"
+                    >
+                      <span className="size-2 rounded-full" style={{ background: tab.hue }} />
+                      {tab.token}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Закрыть ${tab.token}`}
+                      onClick={() => close(id)}
+                      className="grid size-6 place-items-center rounded-full opacity-0 group-hover:opacity-100 hover:bg-[var(--s-hover)] focus-visible:opacity-100"
+                    >
+                      <X size={11} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
 
-          {/* Headline numbers */}
-          <div className="flex flex-wrap items-end gap-x-8 gap-y-2 px-5 pt-4 pb-2">
-            <div>
-              <div className="text-[12px] text-ws-ink-3">{item.token} / SOL · условный токен</div>
-              <div className="mt-0.5 flex items-baseline gap-3">
-                <span className="ws-num text-[30px] font-semibold tracking-[-0.03em]">
+            <div className="relative px-6 pt-2 pb-5 text-center">
+              <div className="text-[13px] text-[var(--s-ink-2)]">
+                <span className="font-semibold text-[var(--s-ink)]">{item.token}</span> / SOL,
+                условный токен
+              </div>
+              <div className="mt-1.5 flex items-center justify-center gap-3">
+                <span className="text-[52px] leading-none font-semibold tracking-[-0.04em]">
                   {fmt(basePrice[item.token] ?? 0.01)}
                 </span>
                 <span
                   className={cn(
-                    'ws-num text-[15px] font-medium',
-                    item.metrics[0]?.delta?.startsWith('−') ? 'text-ws-down' : 'text-ws-up',
+                    'rounded-full px-2.5 py-1 text-[13px] font-semibold',
+                    isDown(delta)
+                      ? 'bg-[rgb(246_70_93/0.16)] text-[var(--s-down)]'
+                      : 'bg-[rgb(46_189_133/0.16)] text-[var(--s-up)]',
                   )}
                 >
-                  {item.metrics[0]?.delta ?? ''}
+                  {delta} за 24 ч
                 </span>
               </div>
+              <dl className="mx-auto mt-5 grid max-w-[760px] grid-cols-2 gap-2 md:grid-cols-4">
+                {item.metrics.map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="rounded-2xl border border-[var(--s-line)] bg-[rgb(17_23_35/0.75)] px-4 py-3 text-left backdrop-blur"
+                  >
+                    <dt className="text-[11.5px] text-[var(--s-ink-3)]">{metric.label}</dt>
+                    <dd className="mt-1 flex items-baseline gap-2">
+                      <span className="text-[19px] font-semibold tracking-[-0.02em]">
+                        {metric.value}
+                      </span>
+                      {metric.delta && (
+                        <span
+                          className={cn(
+                            'text-[11.5px] font-medium',
+                            isDown(metric.delta) ? 'text-[var(--s-down)]' : 'text-[var(--s-up)]',
+                          )}
+                        >
+                          {metric.delta}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            {item.metrics.map((metric) => (
-              <div key={metric.label}>
-                <div className="text-[11.5px] text-ws-ink-3">{metric.label}</div>
-                <div className="ws-num text-[15px] font-medium">{metric.value}</div>
-              </div>
-            ))}
-            <div className="ml-auto flex rounded-md border border-ws-line text-[11.5px]">
-              {['1ч', '4ч', '1д', '1н'].map((frame, index) => (
-                <span
-                  key={frame}
-                  className={cn('px-2.5 py-1', index === 0 && 'bg-ws-hover text-ws-ink')}
-                >
-                  {frame}
-                </span>
-              ))}
-            </div>
-          </div>
-          <Chart item={item} />
+          </section>
 
-          {/* Bottom panel */}
-          <div className="h-[190px] shrink-0 border-t border-ws-line">
-            <div className="flex h-8 items-center gap-4 px-4 text-[11.5px] font-semibold tracking-wide">
-              {(
-                [
-                  ['signals', 'СИГНАЛЫ'],
-                  ['log', 'ЖУРНАЛ'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setPanel(id)}
+          {/* chart */}
+          <section className={cn(tile, 'flex min-h-[320px] flex-1 flex-col overflow-hidden')}>
+            <div className="flex h-12 shrink-0 items-center gap-1 px-3">
+              {['15м', '1ч', '4ч', '1д'].map((value) => (
+                <Pill key={value} on={frame === value} onClick={() => setFrame(value)}>
+                  {value}
+                </Pill>
+              ))}
+              <button
+                type="button"
+                aria-pressed={showMarks}
+                onClick={() => setShowMarks(!showMarks)}
+                className="ml-auto flex h-8 items-center gap-2.5 rounded-full border border-[var(--s-line)] pr-3 pl-2 text-[12px] text-[var(--s-ink-2)] hover:bg-[var(--s-hover)]"
+              >
+                <span
                   className={cn(
-                    'h-full border-b',
-                    panel === id
-                      ? 'border-ws-accent text-ws-ink'
-                      : 'border-transparent text-ws-ink-3',
+                    'relative h-4 w-7 rounded-full transition-colors',
+                    showMarks ? 'wing-bar' : 'bg-[var(--s-line-2)]',
                   )}
                 >
-                  {label}
-                </button>
-              ))}
+                  <span
+                    className={cn(
+                      'absolute top-0.5 size-3 rounded-full bg-white transition-[left]',
+                      showMarks ? 'left-3.5' : 'left-0.5',
+                    )}
+                  />
+                </span>
+                Пометки агента
+                <span className="rounded-full bg-[var(--s-raised)] px-1.5 text-[11px]">
+                  {revealed}
+                </span>
+              </button>
             </div>
-            <div className="h-[158px] overflow-y-auto px-4 pb-2 font-mono text-[12px]">
-              {panel === 'signals'
-                ? item.evidence.map((entry) => (
-                    <div key={entry.text} className="flex gap-3 py-1">
-                      <span
-                        className={
-                          entry.verdict === 'supports'
-                            ? 'text-ws-up'
-                            : entry.verdict === 'contradicts'
-                              ? 'text-ws-down'
-                              : 'text-ws-new'
-                        }
-                      >
-                        {entry.verdict === 'supports'
-                          ? '✓ за'
-                          : entry.verdict === 'contradicts'
-                            ? '✕ против'
-                            : '? открыто'}
-                      </span>
-                      <span className="text-ws-ink">{entry.text}</span>
-                      <span className="ml-auto text-ws-ink-3">{entry.source}</span>
-                    </div>
-                  ))
-                : item.activity.map((entry, index) => (
-                    <div key={index} className="flex gap-3 py-1">
-                      <span className="text-ws-ink-3">{entry.time}</span>
-                      <span className={entry.kind === 'agent' ? 'text-ws-ink-2' : 'text-ws-ink'}>
-                        {entry.actor} {entry.text}
-                      </span>
-                    </div>
-                  ))}
-            </div>
-          </div>
+            <Chart data={data} marks={visible} focus={focus} onFocus={setFocus} />
+          </section>
+
+          <BottomPanel item={item} focus={focus} />
         </main>
 
-        {/* Agent terminal */}
-        <div className="w-[380px] shrink-0 border-l border-ws-line">
-          <AgentTerminal key={item.id} item={item} />
+        <div className="hidden min-h-0 lg:block">
+          <Agent
+            key={item.id}
+            item={item}
+            marks={marks}
+            revealed={revealed}
+            focus={focus}
+            onFocus={setFocus}
+            onReveal={setRevealed}
+            onBusy={setBusy}
+          />
         </div>
       </div>
 
-      {/* Status bar */}
-      <footer className="flex h-6 shrink-0 items-center gap-4 bg-ws-accent px-3 font-mono text-[11px] text-ws-sheet">
-        <span>● solana-mainnet (демо)</span>
-        <span>engine: готов</span>
-        <span>MCP: 3 инструмента</span>
-        <span className="ml-auto">
-          {item.token} · 1ч · {item.id}
+      <footer className="flex h-5 shrink-0 items-center gap-5 px-3 text-[11px] text-[var(--s-ink-3)]">
+        <span className="flex items-center gap-1.5">
+          <span className="size-1.5 rounded-full bg-[var(--s-up)]" />
+          Подключено
         </span>
+        <span>Задержка 42 мс</span>
+        <span className={busy ? 'wing-text' : ''}>
+          {busy ? 'Агент анализирует' : 'Агент свободен'}
+        </span>
+        <span className="ml-auto">
+          {item.token}/SOL, {frame}
+        </span>
+        <span>UTC 14:59</span>
       </footer>
     </div>
   );

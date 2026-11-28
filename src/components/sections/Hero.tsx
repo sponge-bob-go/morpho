@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { useHeroIntro } from '../../hooks/useHeroIntro';
+import { useTypeHero } from '../../hooks/useTypeHero';
 import { RotatingType } from '../ui/RotatingType';
 import { plainText } from '../ui/RichText';
 
@@ -14,6 +15,7 @@ export function Hero() {
   const { t, language } = useLanguage();
   const section = useRef<HTMLElement>(null);
   useHeroIntro(section);
+  useTypeHero(section);
   const lines = t('heroTitle')
     .replace(/\*/g, '')
     .split(/<br\s*\/?\s*>/i);

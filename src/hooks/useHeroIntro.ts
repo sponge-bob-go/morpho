@@ -24,8 +24,8 @@ export function useHeroIntro(root: RefObject<HTMLElement | null>) {
     let done = false;
     const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
-    const lines = [...hero.querySelectorAll<HTMLElement>('[data-typed-line]')];
-    const caret = hero.querySelector<HTMLElement>('[data-type-caret]');
+    const lines: HTMLElement[] = [];
+    const caret: HTMLElement | null = null;
     const scrambles = [...hero.querySelectorAll<HTMLElement>('[data-scramble]')];
     const finals = scrambles.map((node) => node.textContent ?? '');
     const restore = () => {
@@ -53,7 +53,7 @@ export function useHeroIntro(root: RefObject<HTMLElement | null>) {
     const line = preloader.querySelector<HTMLElement>('[data-pre-line]');
     const count = preloader.querySelector<HTMLElement>('[data-pre-count]');
     const ink = preloader.querySelector<HTMLElement>('[data-pre-ink]');
-    const letters = [...hero.querySelectorAll<HTMLElement>('[data-letter]')];
+    const letters: HTMLElement[] = [];
     const rise = [...hero.querySelectorAll<HTMLElement>('[data-intro="rise"]')];
 
     if (line)
@@ -149,7 +149,7 @@ export function useHeroIntro(root: RefObject<HTMLElement | null>) {
           ),
         );
         scrambles.forEach((node, index) => decode(node, finals[index], 1000 + index * 110));
-        timers.push(window.setTimeout(() => type(0, 1), 750));
+        timers.push(window.setTimeout(finish, 2600));
       }, 1750),
     );
 

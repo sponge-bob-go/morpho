@@ -496,9 +496,6 @@
   .intro .preloader {
     display: block;
   }
-  .intro [data-letter] {
-    transform: translateY(105%);
-  }
   .intro [data-intro='line'],
   .intro [data-intro='rise'] {
     opacity: 0;

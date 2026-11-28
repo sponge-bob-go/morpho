@@ -14,7 +14,8 @@ type Particle = {
   trail: boolean;
 };
 
-const visibility: Record<Mode, number> = { dark: 1, sky: 0.85, light: 0.7 };
+// Pollen glows only in dark scenes; light paper and photographs stay clean.
+const visibility: Record<Mode, number> = { dark: 0.85, sky: 0, light: 0 };
 
 function sprite(stops: [number, string][]) {
   const canvas = document.createElement('canvas');
@@ -98,7 +99,7 @@ export function PollenField() {
         };
       });
       attractors = [...document.querySelectorAll<HTMLElement>('[data-pollen-attractor]')];
-      const target = width < 851 ? 55 : 125;
+      const target = width < 851 ? 12 : 30;
       while (particles.length < target) {
         const particle = {} as Particle;
         spawn(particle, true);
@@ -134,7 +135,7 @@ export function PollenField() {
 
       const fly = atmosphere.butterfly;
       if (fly.visible && fly.speed > 120) {
-        trailBudget += dt * Math.min(40, fly.speed / 18);
+        trailBudget += dt * Math.min(10, fly.speed / 60);
         while (trailBudget > 1) {
           trailBudget -= 1;
           const particle = {} as Particle;
@@ -147,7 +148,7 @@ export function PollenField() {
             trail: true,
             size: 0.6 + Math.random() * 1.3,
           });
-          if (particles.length < 240) particles.push(particle);
+          if (particles.length < 60) particles.push(particle);
         }
       }
 

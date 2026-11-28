@@ -21,7 +21,7 @@ Vite собирает две точки входа: `index.html` (сайт) и `
 
 ## Приложение
 
-`workspace/WorkspaceApp.tsx` хранит вид, фильтр, выбранный элемент, видимость панелей и палитры, обрабатывает горячие клавиши. Компоненты в `workspace/components` (TitleBar, Sidebar, ListPane, DetailPane, AgentPane, CommandPalette, StatusBar, ui) получают данные и колбэки через props. Демо-данные — `workspace/data.ts`. Перенос в Electron описан в `DESIGN.md`, раздел 9.7.
+`workspace/WorkspaceApp.tsx` хранит вид, фильтр, выбранный элемент, тему, видимость панелей и палитры, обрабатывает горячие клавиши. Компоненты в `workspace/components` (Sidebar, Toolbar, ListPane, DetailPane, AgentPane, CommandPalette, ui) получают данные и колбэки через props. Цвета приложения — CSS-переменные `--ws-*` в `workspace/workspace.css` (светлая и тёмная тема), доступные в Tailwind как `ws-*` через `@theme inline`. Демо-данные — `workspace/data.ts`. Перенос в Electron описан в `DESIGN.md`, раздел 9.7.
 
 ## Где менять
 

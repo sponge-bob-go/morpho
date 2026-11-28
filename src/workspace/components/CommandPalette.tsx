@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, CornerDownLeft, Search } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Search } from 'lucide-react';
 import type { Item } from '../data';
 import { cn } from '../../lib/cn';
-import { StatusIcon, TokenMark } from './ui';
+import { Keycap, StatusIcon, TokenMark } from './ui';
 
 export type Command = {
   id: string;
   group: 'Действия' | 'Перейти' | 'Сигналы и гипотезы';
   label: string;
-  hint?: string;
+  keys?: string[];
+  icon?: ReactNode;
   item?: Item;
   run: () => void;
 };
@@ -30,7 +32,7 @@ export function CommandPalette({
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return commands.filter((command) => {
       const haystack =
-        `${command.label} ${command.hint ?? ''} ${command.item?.token ?? ''} ${command.item?.id ?? ''}`.toLowerCase();
+        `${command.label} ${command.item?.token ?? ''} ${command.item?.id ?? ''}`.toLowerCase();
       return words.every((word) => haystack.includes(word));
     });
   }, [commands, query]);
@@ -50,7 +52,7 @@ export function CommandPalette({
   let lastGroup = '';
   return (
     <div
-      className="palette-backdrop fixed inset-0 z-50 flex items-start justify-center px-4 pt-[14vh]"
+      className="ws-overlay fixed inset-0 z-50 flex items-start justify-center px-4 pt-[16vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -59,7 +61,7 @@ export function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label="Поиск и команды"
-        className="palette-panel w-full max-w-[620px] overflow-hidden rounded-2xl bg-app-raised"
+        className="ws-pop ws-palette w-full max-w-[600px] overflow-hidden rounded-2xl"
         onKeyDown={(event) => {
           if (event.key === 'Escape') onClose();
           if (event.key === 'ArrowDown') {
@@ -76,31 +78,30 @@ export function CommandPalette({
           }
         }}
       >
-        <div className="flex items-center gap-3 border-b border-app-line px-4">
-          <Search size={16} className="text-app-muted" aria-hidden="true" />
+        <div className="flex items-center gap-3 border-b border-ws-line px-4">
+          <Search size={17} strokeWidth={1.75} className="text-ws-ink-3" aria-hidden="true" />
           <input
             ref={input}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Найти сигнал, гипотезу или команду…"
+            placeholder="Сигнал, гипотеза или команда"
             aria-label="Поиск и команды"
             aria-controls="palette-results"
             aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
             role="combobox"
             aria-expanded="true"
-            className="h-[52px] flex-1 bg-transparent text-[15px] outline-none placeholder:text-app-faint"
+            className="h-[54px] flex-1 bg-transparent text-[16px] tracking-[-0.01em] outline-none placeholder:text-ws-ink-3"
           />
-          <kbd className="kbd">Esc</kbd>
         </div>
         <div
           ref={list}
           id="palette-results"
           role="listbox"
-          className="max-h-[min(420px,56vh)] overflow-y-auto p-2"
+          className="max-h-[min(400px,52vh)] overflow-y-auto p-1.5"
         >
           {results.length === 0 && (
-            <p className="px-3 py-8 text-center text-[13px] text-app-muted">
-              Ничего не найдено. Попробуйте название токена или «агент».
+            <p className="px-3 py-10 text-center text-[13.5px] text-ws-ink-3">
+              Ничего не нашлось. Попробуйте название токена или «агент».
             </p>
           )}
           {results.map((command, index) => {
@@ -109,7 +110,7 @@ export function CommandPalette({
             return (
               <div key={command.id}>
                 {header && (
-                  <div className="px-3 pt-3 pb-1.5 text-[11px] font-medium text-app-faint">
+                  <div className="px-3 pt-3 pb-1 text-[12px] font-medium text-ws-ink-3">
                     {command.group}
                   </div>
                 )}
@@ -121,42 +122,54 @@ export function CommandPalette({
                   onMouseMove={() => setActive(index)}
                   onClick={() => run(command)}
                   className={cn(
-                    'flex h-[38px] cursor-default items-center gap-3 rounded-lg px-3 text-[13px]',
-                    index === active ? 'bg-white/[0.07] text-app-ink' : 'text-app-ink/85',
+                    'flex h-10 cursor-default items-center gap-3 rounded-[10px] px-3 text-[13.5px]',
+                    index === active ? 'bg-ws-selected' : '',
                   )}
                 >
                   {command.item ? (
                     <>
                       <StatusIcon status={command.item.status} />
-                      <TokenMark token={command.item.token} hue={command.item.hue} />
-                      <span className="font-mono text-[11px] text-app-faint">
-                        {command.item.id}
-                      </span>
+                      <TokenMark token={command.item.token} hue={command.item.hue} size={18} />
                     </>
                   ) : (
-                    <ArrowRight size={14} className="text-app-faint" aria-hidden="true" />
+                    <span className="grid size-[18px] place-items-center text-ws-ink-2">
+                      {command.icon}
+                    </span>
                   )}
-                  <span className="min-w-0 flex-1 truncate">{command.label}</span>
-                  {command.hint && (
-                    <span className="text-[11.5px] text-app-faint">{command.hint}</span>
-                  )}
-                  {index === active && (
-                    <CornerDownLeft size={13} className="text-app-muted" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">
+                    {command.item && (
+                      <span className="mr-1.5 font-medium">{command.item.token}</span>
+                    )}
+                    <span className={command.item ? 'text-ws-ink-2' : undefined}>
+                      {command.label}
+                    </span>
+                  </span>
+                  {command.keys && (
+                    <span className="flex gap-0.5">
+                      {command.keys.map((key) => (
+                        <Keycap key={key}>{key}</Keycap>
+                      ))}
+                    </span>
                   )}
                 </div>
               </div>
             );
           })}
         </div>
-        <div className="flex items-center gap-4 border-t border-app-line px-4 py-2 text-[11px] text-app-faint">
+        <div className="flex items-center gap-4 border-t border-ws-line bg-ws-sunken px-4 py-2.5 text-[12px] text-ws-ink-3">
           <span className="flex items-center gap-1.5">
-            <kbd className="kbd">↑</kbd>
-            <kbd className="kbd">↓</kbd> выбрать
+            <Keycap>↑</Keycap>
+            <Keycap>↓</Keycap>
+            выбрать
           </span>
           <span className="flex items-center gap-1.5">
-            <kbd className="kbd">↵</kbd> открыть
+            <Keycap>↵</Keycap>
+            открыть
           </span>
-          <span className="ml-auto">Morpho · демо</span>
+          <span className="flex items-center gap-1.5">
+            <Keycap>esc</Keycap>
+            закрыть
+          </span>
         </div>
       </div>
     </div>

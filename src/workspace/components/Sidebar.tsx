@@ -1,81 +1,131 @@
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import {
-  Bot,
   ChevronDown,
   Eye,
   Inbox,
   Lightbulb,
-  Plus,
+  Moon,
+  PanelLeftClose,
   Radar,
   Search,
-  Settings,
+  SquarePen,
+  Sun,
+  Workflow,
 } from 'lucide-react';
 import type { ViewId } from '../data';
 import { items, views, watchlist } from '../data';
 import { cn } from '../../lib/cn';
-import { Kbd } from './ui';
+import { ButterflyMark, Keycap, TokenMark, ToolButton } from './ui';
 
 const icons: Record<ViewId, typeof Inbox> = {
   inbox: Inbox,
   signals: Radar,
   theses: Lightbulb,
   watchlist: Eye,
-  agents: Bot,
+  agents: Workflow,
 };
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="mt-5">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="group flex h-7 w-full items-center gap-1 rounded-md px-2.5 text-[12px] font-semibold text-ws-ink-3 hover:text-ws-ink-2"
+      >
+        {title}
+        <ChevronDown
+          size={12}
+          aria-hidden="true"
+          className={cn('opacity-0 transition group-hover:opacity-100', !open && '-rotate-90')}
+        />
+      </button>
+      {open && <div className="mt-0.5 flex flex-col gap-px">{children}</div>}
+    </div>
+  );
+}
 
 export function Sidebar({
   view,
+  dark,
   onView,
   onOpenPalette,
   onAsk,
+  onHide,
+  onToggleTheme,
 }: {
   view: ViewId;
+  dark: boolean;
   onView: (view: ViewId) => void;
   onOpenPalette: () => void;
   onAsk: () => void;
+  onHide: () => void;
+  onToggleTheme: () => void;
 }) {
   const count = (id: ViewId) =>
     id === 'inbox'
       ? items.filter((item) => item.unread).length
       : items.filter((item) => item.view === id).length;
+
   return (
     <aside
-      aria-label="Навигация по пространству"
-      className="flex h-full w-[236px] shrink-0 flex-col border-r border-app-line bg-app-panel"
+      aria-label="Навигация"
+      className="flex h-full w-[244px] shrink-0 flex-col bg-ws-chrome px-2.5"
     >
-      <div className="flex items-center gap-2 px-3 pt-3">
-        <button
-          type="button"
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-app-hover"
+      {/* Window controls live in the sidebar, as in native macOS apps. */}
+      <div className="drag flex h-[52px] shrink-0 items-center gap-2 pl-2">
+        <span className="flex gap-2" aria-hidden="true">
+          {['#ff5f57', '#febc2e', '#28c840'].map((color) => (
+            <span
+              key={color}
+              className="size-3 rounded-full"
+              style={{ background: color, boxShadow: 'inset 0 0 0 0.5px rgb(0 0 0 / 0.18)' }}
+            />
+          ))}
+        </span>
+        <ToolButton
+          label="Скрыть боковую панель"
+          shortcut="⌘\"
+          onClick={onHide}
+          className="ml-auto"
         >
-          <span className="grid size-[22px] place-items-center rounded-md bg-[linear-gradient(135deg,#f4c362,#d9902c)] text-[12px] font-bold text-app shadow-[0_0_16px_-4px_#f4c362]">
-            m
-          </span>
-          <span className="truncate text-[13px] font-medium">Morpho Research</span>
-          <ChevronDown size={13} className="text-app-faint" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={onAsk}
-          aria-label="Новое исследование"
-          title="Новое исследование · C"
-          className="grid size-7 place-items-center rounded-md border border-app-line bg-white/[0.03] text-app-muted hover:text-app-ink"
-        >
-          <Plus size={14} />
-        </button>
+          <PanelLeftClose size={16} strokeWidth={1.75} />
+        </ToolButton>
       </div>
+
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-ws-hover"
+        >
+          <ButterflyMark size={18} />
+          <span className="truncate text-[13.5px] font-semibold tracking-[-0.01em]">Morpho</span>
+          <span className="rounded bg-ws-sunken px-1.5 py-px text-[10.5px] font-medium text-ws-ink-3">
+            демо
+          </span>
+        </button>
+        <ToolButton label="Новое исследование" shortcut="C" onClick={onAsk}>
+          <SquarePen size={16} strokeWidth={1.75} />
+        </ToolButton>
+      </div>
+
       <button
         type="button"
         onClick={onOpenPalette}
-        className="mx-3 mt-3 flex h-7 items-center gap-2 rounded-md px-2 text-[12.5px] text-app-muted hover:bg-app-hover"
+        className="mt-2 flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-ws-ink-2 hover:bg-ws-hover"
       >
-        <Search size={13} aria-hidden="true" />
+        <Search size={16} strokeWidth={1.75} aria-hidden="true" />
         Поиск
-        <span className="ml-auto">
-          <Kbd>⌘K</Kbd>
+        <span className="ml-auto flex gap-0.5">
+          <Keycap>⌘</Keycap>
+          <Keycap>K</Keycap>
         </span>
       </button>
 
-      <nav className="mt-3 flex flex-col gap-px px-2" aria-label="Разделы">
+      <nav className="mt-2 flex flex-col gap-px" aria-label="Разделы">
         {views.map(({ id, label, shortcut }) => {
           const Icon = icons[id];
           const active = view === id;
@@ -85,84 +135,81 @@ export function Sidebar({
               type="button"
               onClick={() => onView(id)}
               aria-current={active ? 'page' : undefined}
-              title={`${label} · ${shortcut}`}
+              title={`${label} (${shortcut})`}
               className={cn(
-                'group flex h-[28px] items-center gap-2.5 rounded-md px-2 text-[13px] transition-colors',
+                'flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors',
                 active
-                  ? 'bg-white/[0.07] text-app-ink'
-                  : 'text-app-muted hover:bg-app-hover hover:text-app-ink',
+                  ? 'bg-ws-sheet font-medium text-ws-ink shadow-[0_0_0_1px_var(--ws-line),0_1px_2px_var(--ws-line)]'
+                  : 'text-ws-ink-2 hover:bg-ws-hover hover:text-ws-ink',
               )}
             >
-              <Icon size={14} aria-hidden="true" className={active ? 'text-pollen' : undefined} />
+              <Icon
+                size={16}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className={active ? 'text-ws-accent' : undefined}
+              />
               {label}
-              <span className="ml-auto text-[11px] text-app-faint tabular-nums">
-                {count(id) || ''}
-              </span>
+              <span className="ws-num ml-auto text-[12px] text-ws-ink-3">{count(id) || ''}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="mt-6 px-4 text-[11px] font-medium text-app-faint">Watchlist</div>
-      <div className="mt-1.5 flex flex-col gap-px px-2">
+      <Section title="Watchlist">
         {watchlist.map((entry) => (
           <div
             key={entry.token}
-            className="flex h-[26px] items-center gap-2.5 rounded-md px-2 text-[12.5px] text-app-muted hover:bg-app-hover"
+            className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-ws-ink-2 hover:bg-ws-hover"
           >
-            <span
-              className="size-2 rounded-full"
-              style={{ background: entry.hue, boxShadow: `0 0 8px ${entry.hue}` }}
-              aria-hidden="true"
-            />
-            <span className="text-app-ink/90">{entry.token}</span>
-            <span className="ml-auto font-mono text-[10.5px] text-app-faint">{entry.change}</span>
+            <TokenMark token={entry.token} hue={entry.hue} size={16} />
+            {entry.token}
+            <span className="ws-num ml-auto text-[12px] text-ws-up">{entry.change}</span>
           </div>
         ))}
-      </div>
+      </Section>
 
-      <div className="mt-6 px-4 text-[11px] font-medium text-app-faint">Агенты</div>
-      <div className="mt-1.5 flex flex-col gap-px px-2">
+      <Section title="Агенты">
         {[
           { name: 'Аналитик', state: 'работает', live: true },
-          { name: 'Наблюдатель', state: 'ожидает', live: false },
+          { name: 'Наблюдатель', state: 'ждёт', live: false },
         ].map((agent) => (
           <div
             key={agent.name}
-            className="flex h-[26px] items-center gap-2.5 rounded-md px-2 text-[12.5px] text-app-muted hover:bg-app-hover"
+            className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] hover:bg-ws-hover"
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                'size-2 rounded-full',
-                agent.live ? 'bg-[#7fd08a] shadow-[0_0_8px_#7fd08a]' : 'bg-app-faint',
+            <span className="relative grid size-4 place-items-center" aria-hidden="true">
+              <span
+                className={cn('size-2 rounded-full', agent.live ? 'bg-ws-up' : 'bg-ws-line-strong')}
+              />
+              {agent.live && (
+                <span className="absolute size-2 animate-ping rounded-full bg-ws-up opacity-40 motion-reduce:hidden" />
               )}
-            />
-            <span className="text-app-ink/90">{agent.name}</span>
-            <span className="ml-auto text-[10.5px] text-app-faint">{agent.state}</span>
+            </span>
+            <span className="text-ws-ink-2">{agent.name}</span>
+            <span className="ml-auto truncate text-[12px] text-ws-ink-3">{agent.state}</span>
           </div>
         ))}
-      </div>
+      </Section>
 
-      <div className="mt-auto border-t border-app-line p-3">
-        <div className="rounded-lg border border-app-line bg-white/[0.02] p-3 text-[11.5px] leading-[1.5] text-app-muted">
-          <span className="mb-1 flex items-center gap-1.5 text-app-ink">
-            <span className="size-1.5 rounded-full bg-pollen" aria-hidden="true" />
-            Демонстрационный режим
-          </span>
-          Токены условные, рынок и агенты не подключены.
-        </div>
-        <div className="mt-3 flex items-center gap-2 px-1">
-          <span className="grid size-6 place-items-center rounded-full bg-[#2b3a32] text-[10px] font-semibold">
+      <div className="mt-auto pb-3">
+        <p className="px-2.5 pb-3 text-[12px] leading-[1.5] text-ws-ink-3">
+          Демо-режим: токены условные, рынок и агенты не подключены.
+        </p>
+        <div className="flex items-center gap-2 border-t border-ws-line px-1 pt-3">
+          <span className="grid size-6 place-items-center rounded-full bg-ws-ink text-[10.5px] font-semibold text-ws-sheet">
             В
           </span>
-          <span className="text-[12.5px]">Вы</span>
-          <a href="/" className="ml-auto text-[11.5px] text-app-muted hover:text-app-ink">
-            Сайт ↗
+          <span className="text-[13px] font-medium">Вы</span>
+          <a
+            href="/"
+            className="ml-auto rounded-md px-2 py-1 text-[12px] text-ws-ink-3 hover:bg-ws-hover hover:text-ws-ink"
+          >
+            Сайт Morpho
           </a>
-          <span className="grid size-7 place-items-center text-app-faint" aria-hidden="true">
-            <Settings size={14} />
-          </span>
+          <ToolButton label={dark ? 'Светлая тема' : 'Тёмная тема'} onClick={onToggleTheme}>
+            {dark ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
+          </ToolButton>
         </div>
       </div>
     </aside>

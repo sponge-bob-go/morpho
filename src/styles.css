@@ -96,22 +96,31 @@
   --color-terminal-muted: #8fa497;
   --color-terminal-line: #ffffff17;
 
-  /* Workspace app (dark, dense, keyboard-first) */
-  --color-app: #0a0e0c;
-  --color-app-panel: #0e1311;
-  --color-app-raised: #141a17;
-  --color-app-hover: #ffffff0b;
-  --color-app-line: #ffffff12;
-  --color-app-ink: #e3e9e2;
-  --color-app-muted: #8b958d;
-  --color-app-faint: #5c675f;
-
   --spacing-gutter: clamp(20px, 5vw, 80px);
   --breakpoint-sm: 37.5rem;
   --breakpoint-md: 53.1875rem;
   --breakpoint-lg: 68.75rem;
   --breakpoint-xl: 90rem;
   --ease-morpho: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Workspace app tokens: values live in src/workspace/workspace.css (light and dark). */
+@theme inline {
+  --color-ws-chrome: var(--ws-chrome);
+  --color-ws-sheet: var(--ws-sheet);
+  --color-ws-sunken: var(--ws-sunken);
+  --color-ws-hover: var(--ws-hover);
+  --color-ws-selected: var(--ws-selected);
+  --color-ws-line: var(--ws-line);
+  --color-ws-line-strong: var(--ws-line-strong);
+  --color-ws-ink: var(--ws-ink);
+  --color-ws-ink-2: var(--ws-ink-2);
+  --color-ws-ink-3: var(--ws-ink-3);
+  --color-ws-accent: var(--ws-accent);
+  --color-ws-up: var(--ws-up);
+  --color-ws-down: var(--ws-down);
+  --color-ws-new: var(--ws-new);
+  --color-ws-violet: var(--ws-violet);
 }
 
 @layer base {

@@ -24,6 +24,8 @@ test.describe('workspace app', () => {
       'Рост объёма FERN отражает новый спрос',
     );
 
+    await page.keyboard.press('Control+l');
+    await expect(page.getByLabel('Сообщение агенту')).toBeFocused();
     await page.getByLabel('Сообщение агенту').fill('Что изменилось?');
     await page.keyboard.press('Enter');
     await expect(page.getByText('Это демонстрационный ответ', { exact: false })).toBeVisible();

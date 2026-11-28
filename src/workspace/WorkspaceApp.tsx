@@ -1,26 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Globe, MessageSquarePlus, PanelLeft, PanelRight } from 'lucide-react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { cn } from '../lib/cn';
 import type { ViewId } from './data';
 import { items, statusOrder, views } from './data';
-import { TitleBar } from './components/TitleBar';
 import { Sidebar } from './components/Sidebar';
+import { Toolbar } from './components/Toolbar';
 import { ListPane } from './components/ListPane';
 import type { Filter } from './components/ListPane';
 import { DetailPane } from './components/DetailPane';
 import { AgentPane } from './components/AgentPane';
 import { CommandPalette } from './components/CommandPalette';
 import type { Command } from './components/CommandPalette';
-import { StatusBar } from './components/StatusBar';
 
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
+const themeKey = 'morpho-workspace-theme';
+
 /**
- * Morpho Workspace — a desktop-style (Electron) research client, interface only.
- * Three panes like Linear (navigation · list · detail) plus a Cursor-like agent panel,
- * a ⌘K command palette and keyboard navigation throughout.
+ * Morpho Workspace — a field journal for market research, built as a desktop
+ * (Electron-style) client. Interface only, on illustrative data.
+ *
+ * Layout: linen chrome with the sidebar and toolbar; the work itself sits on a white
+ * sheet split into the list, the selected signal and, on demand, the agent.
  */
 export function WorkspaceApp() {
   const wide = useMediaQuery('(min-width: 1280px)');
@@ -29,11 +33,44 @@ export function WorkspaceApp() {
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<string | null>('SIG-142');
   const [sidebar, setSidebar] = useState(true);
-  const [agent, setAgent] = useState(true);
+  const [agent, setAgent] = useState(false);
   const [palette, setPalette] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [dark, setDark] = useState(false);
   const composer = useRef<HTMLTextAreaElement>(null);
   const pendingG = useRef(0);
+
+  // Theme: a saved choice wins, otherwise follow the system.
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(themeKey);
+    } catch {
+      /* Storage can be unavailable; the system preference still applies. */
+    }
+    setDark(saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }, []);
+  useEffect(() => {
+    document.body.classList.toggle('dark', dark);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#111513' : '#ebeae3');
+  }, [dark]);
+  const toggleTheme = () =>
+    setDark((value) => {
+      try {
+        localStorage.setItem(themeKey, value ? 'light' : 'dark');
+      } catch {
+        /* The toggle still works for this session. */
+      }
+      return !value;
+    });
+
+  // Panels open by default only where they fit beside the list.
+  useEffect(() => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) setSidebar(false);
+    if (window.matchMedia('(min-width: 1600px)').matches) setAgent(true);
+  }, []);
 
   const list = useMemo(
     () =>
@@ -47,19 +84,12 @@ export function WorkspaceApp() {
                 : item.view === view) &&
             (filter === 'all' || item.owner === filter),
         )
-        // Same order as the grouped list on screen, so J/K move visually down.
+        // Same order as the grouped list on screen, so J and K move visually down.
         .sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status)),
     [view, filter],
   );
   const current = items.find((item) => item.id === selected) ?? null;
 
-  // Panels open by default only where they fit beside the list.
-  useEffect(() => {
-    if (!window.matchMedia('(min-width: 1024px)').matches) setSidebar(false);
-    if (!window.matchMedia('(min-width: 1280px)').matches) setAgent(false);
-  }, []);
-
-  // Keep a valid selection when the list changes.
   useEffect(() => {
     if (!list.some((item) => item.id === selected)) setSelected(list[0]?.id ?? null);
   }, [list, selected]);
@@ -82,12 +112,13 @@ export function WorkspaceApp() {
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       const mod = event.metaKey || event.ctrlKey;
-      if (mod && event.key.toLowerCase() === 'k') {
+      const key = event.key.toLowerCase();
+      if (mod && key === 'k') {
         event.preventDefault();
         setPalette((value) => !value);
         return;
       }
-      if (mod && event.key.toLowerCase() === 'l') {
+      if (mod && key === 'l') {
         event.preventDefault();
         if (agent && document.activeElement === composer.current) setAgent(false);
         else openAgent();
@@ -99,7 +130,6 @@ export function WorkspaceApp() {
         return;
       }
       if (palette || typing(event.target) || mod || event.altKey) return;
-      const key = event.key.toLowerCase();
       if (pendingG.current && Date.now() - pendingG.current < 900) {
         pendingG.current = 0;
         const target = { i: 'inbox', s: 'signals', t: 'theses', w: 'watchlist', a: 'agents' }[
@@ -130,32 +160,41 @@ export function WorkspaceApp() {
 
   const commands: Command[] = useMemo(
     () => [
-      { id: 'ask', group: 'Действия', label: 'Спросить агента', hint: '⌘L', run: openAgent },
-      { id: 'new', group: 'Действия', label: 'Новое исследование', hint: 'C', run: openAgent },
+      {
+        id: 'ask',
+        group: 'Действия',
+        label: 'Спросить агента',
+        keys: ['⌘', 'L'],
+        icon: <MessageSquarePlus size={15} strokeWidth={1.75} />,
+        run: openAgent,
+      },
       {
         id: 'sidebar',
         group: 'Действия',
         label: 'Показать или скрыть боковую панель',
-        hint: '⌘\\',
+        keys: ['⌘', '\\'],
+        icon: <PanelLeft size={15} strokeWidth={1.75} />,
         run: () => setSidebar((value) => !value),
       },
       {
         id: 'agent-panel',
         group: 'Действия',
-        label: 'Показать или скрыть панель агента',
+        label: 'Показать или скрыть агента',
+        icon: <PanelRight size={15} strokeWidth={1.75} />,
         run: () => setAgent((value) => !value),
       },
       {
         id: 'site',
         group: 'Действия',
         label: 'Открыть сайт Morpho',
+        icon: <Globe size={15} strokeWidth={1.75} />,
         run: () => (window.location.href = '/'),
       },
       ...views.map((entry) => ({
         id: `view-${entry.id}`,
         group: 'Перейти' as const,
         label: entry.label,
-        hint: entry.shortcut,
+        keys: entry.shortcut.split(' '),
         run: () => setView(entry.id),
       })),
       ...items.map((item) => ({
@@ -179,54 +218,69 @@ export function WorkspaceApp() {
   const showList = medium || !detailOpen;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <TitleBar
-        trail={['Morpho Research', viewLabel, ...(current ? [current.id] : [])]}
-        sidebar={sidebar}
-        agent={agent}
-        onToggleSidebar={() => setSidebar((value) => !value)}
-        onToggleAgent={() => setAgent((value) => !value)}
-        onOpenPalette={() => setPalette(true)}
-      />
-      <div className="relative flex min-h-0 flex-1">
-        {sidebar && (
-          <>
-            {!medium && (
-              <button
-                type="button"
-                aria-label="Закрыть боковую панель"
-                onClick={() => setSidebar(false)}
-                className="palette-backdrop absolute inset-0 z-30"
-              />
+    <div className="flex h-dvh overflow-hidden">
+      {sidebar && (
+        <>
+          {!medium && (
+            <button
+              type="button"
+              aria-label="Закрыть боковую панель"
+              onClick={() => setSidebar(false)}
+              className="ws-overlay absolute inset-0 z-30"
+            />
+          )}
+          <div
+            className={cn(
+              'h-full',
+              !medium && 'ws-slide absolute inset-y-0 left-0 z-40 shadow-2xl',
             )}
-            <div className={cn('h-full', !medium && 'absolute inset-y-0 left-0 z-40 shadow-2xl')}>
-              <Sidebar
-                view={view}
-                onView={(next) => {
-                  setView(next);
-                  setDetailOpen(false);
-                  if (!medium) setSidebar(false);
-                }}
-                onOpenPalette={() => setPalette(true)}
-                onAsk={openAgent}
-              />
-            </div>
-          </>
-        )}
-        <main className="flex min-w-0 flex-1">
+          >
+            <Sidebar
+              view={view}
+              dark={dark}
+              onView={(next) => {
+                setView(next);
+                setDetailOpen(false);
+                if (!medium) setSidebar(false);
+              }}
+              onOpenPalette={() => setPalette(true)}
+              onAsk={openAgent}
+              onHide={() => setSidebar(false)}
+              onToggleTheme={toggleTheme}
+            />
+          </div>
+        </>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Toolbar
+          title={viewLabel}
+          count={list.length}
+          filter={filter}
+          sidebar={sidebar && medium}
+          agent={agent}
+          onFilter={setFilter}
+          onShowSidebar={() => setSidebar(true)}
+          onToggleAgent={() => setAgent((value) => !value)}
+          onOpenPalette={() => setPalette(true)}
+        />
+        <main className="ws-sheet relative flex min-h-0 flex-1 overflow-hidden md:mr-2 md:mb-2 md:rounded-xl">
           {showList && (
             <div
               className={cn(
                 'h-full min-w-0',
-                medium ? 'w-[46%] max-w-[600px] min-w-[380px] border-r border-app-line' : 'flex-1',
+                medium
+                  ? cn(
+                      'max-w-[560px] border-r border-ws-line',
+                      agent && wide ? 'w-[36%] min-w-[300px]' : 'w-[44%] min-w-[360px]',
+                    )
+                  : 'flex-1',
               )}
             >
               <ListPane
                 view={view}
                 list={list}
                 selected={selected}
-                filter={filter}
-                onFilter={setFilter}
                 onSelect={(id) => {
                   setSelected(id);
                   if (!medium) setDetailOpen(true);
@@ -244,20 +298,19 @@ export function WorkspaceApp() {
               />
             </div>
           )}
+          {agent && (
+            <div
+              className={cn(
+                'ws-slide h-full w-[340px] shrink-0 border-l border-ws-line',
+                !wide && 'absolute inset-y-0 right-0 z-20 max-w-full shadow-[var(--ws-pop-shadow)]',
+              )}
+            >
+              <AgentPane ref={composer} item={current} onClose={() => setAgent(false)} />
+            </div>
+          )}
         </main>
-        {agent && (
-          <div
-            className={cn(
-              'h-full w-[360px] shrink-0',
-              !wide &&
-                'absolute inset-y-0 right-0 z-40 max-w-full shadow-[-30px_0_60px_-20px_#000000aa]',
-            )}
-          >
-            <AgentPane ref={composer} item={current} onClose={() => setAgent(false)} />
-          </div>
-        )}
       </div>
-      <StatusBar count={list.length} />
+
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}
     </div>
   );

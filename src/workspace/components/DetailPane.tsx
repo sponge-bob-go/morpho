@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { ArrowLeft, ArrowUp } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { Item } from '../data';
 import { priorityLabel, statusMeta } from '../data';
 import { cn } from '../../lib/cn';
@@ -129,15 +129,7 @@ function Chart({ values, latest }: { values: number[]; latest: number | null }) 
   );
 }
 
-export function DetailPane({
-  item,
-  onBack,
-  onAsk,
-}: {
-  item: Item | null;
-  onBack?: () => void;
-  onAsk: () => void;
-}) {
+export function DetailPane({ item, onBack }: { item: Item | null; onBack?: () => void }) {
   const [range, setRange] = useState<(typeof ranges)[number]>(ranges[1]);
   const [note, setNote] = useState('');
   const [notes, setNotes] = useState<Record<string, string[]>>({});
@@ -173,7 +165,7 @@ export function DetailPane({
   return (
     <article aria-label={item.title} className="@container relative flex h-full min-w-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[680px] px-6 pt-6 pb-32 @lg:px-10 @lg:pt-9">
+        <div className="mx-auto max-w-[680px] px-6 pt-6 pb-16 @lg:px-10 @lg:pt-9">
           <div className="flex items-center gap-2 text-[13px] text-ws-ink-3">
             {onBack && (
               <button
@@ -335,25 +327,6 @@ export function DetailPane({
             </form>
           </section>
         </div>
-      </div>
-
-      {/* Ask bar: the agent is always one sentence away from the research. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-ws-sheet via-ws-sheet/90 to-transparent px-6 pt-10 pb-5">
-        <button
-          type="button"
-          onClick={onAsk}
-          className="ws-pop pointer-events-auto flex h-11 w-full max-w-[520px] items-center gap-3 rounded-[14px] pr-2 pl-4 text-left text-[13.5px] text-ws-ink-3 transition-transform hover:-translate-y-px"
-        >
-          <ButterflyMark size={14} />
-          Спросить про {item.token}
-          <span className="ml-auto hidden items-center gap-0.5 sm:flex">
-            <Keycap>⌘</Keycap>
-            <Keycap>L</Keycap>
-          </span>
-          <span className="ml-auto grid size-7 place-items-center rounded-lg bg-ws-ink text-ws-sheet sm:ml-0">
-            <ArrowUp size={14} aria-hidden="true" />
-          </span>
-        </button>
       </div>
     </article>
   );

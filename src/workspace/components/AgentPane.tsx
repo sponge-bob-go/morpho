@@ -70,8 +70,8 @@ export const AgentPane = forwardRef<
   }, [messages, thinking]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const send = () => {
-    const text = draft.trim();
+  const send = (preset?: string) => {
+    const text = (preset ?? draft).trim();
     if (!text || thinking) return;
     setMessages((value) => [...value, { role: 'user', text, context: item ? [item.token] : [] }]);
     setDraft('');
@@ -98,6 +98,37 @@ export const AgentPane = forwardRef<
         </div>
       </div>
 
+      {item && (
+        <div className="border-b border-ws-line px-4 py-3">
+          <div className="text-[11.5px] text-ws-ink-3">Контекст</div>
+          <div className="mt-1.5 flex items-center gap-2 rounded-xl bg-ws-sunken px-3 py-2.5">
+            <span
+              className="size-2 shrink-0 rounded-full"
+              style={{ background: item.hue }}
+              aria-hidden="true"
+            />
+            <span className="text-[13px] font-semibold">{item.token}</span>
+            <span className="truncate text-[12.5px] text-ws-ink-2">{item.title}</span>
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {[
+              'Что изменилось за сутки?',
+              'Чего не хватает для вывода?',
+              'Кто стоит за объёмом?',
+            ].map((q) => (
+              <button
+                key={q}
+                type="button"
+                disabled={thinking}
+                onClick={() => send(q)}
+                className="rounded-full border border-ws-line-strong px-2.5 py-1 text-[12px] text-ws-ink-2 transition-colors hover:border-ws-accent hover:text-ws-ink disabled:opacity-50"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto px-5 py-5" aria-live="polite">
         {messages.length === 0 && (
           <div className="pt-12 text-center">

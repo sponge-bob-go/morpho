@@ -62,7 +62,7 @@ export function WorkspaceApp() {
   // Panels open by default only where they fit beside the list.
   useEffect(() => {
     if (!window.matchMedia('(min-width: 1024px)').matches) setSidebar(false);
-    if (window.matchMedia('(min-width: 1600px)').matches) setAgent(true);
+    if (window.matchMedia('(min-width: 1280px)').matches) setAgent(true);
   }, []);
 
   const list = useMemo(
@@ -331,11 +331,7 @@ export function WorkspaceApp() {
           )}
           {showDetail && (
             <div className="h-full min-w-0 flex-1">
-              <DetailPane
-                item={current}
-                onBack={medium ? undefined : () => setDetailOpen(false)}
-                onAsk={openAgent}
-              />
+              <DetailPane item={current} onBack={medium ? undefined : () => setDetailOpen(false)} />
             </div>
           )}
           {agent && (

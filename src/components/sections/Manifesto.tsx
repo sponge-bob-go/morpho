@@ -38,8 +38,9 @@ export function Manifesto() {
         data-scale="0.62"
         data-scale-mobile="0.7"
         data-side="-1"
+        data-focus="0.18"
         aria-hidden="true"
-        className="absolute top-[24%] left-[78%] size-px max-sm:top-[16%] max-sm:left-[70%]"
+        className="absolute top-[13%] left-[87%] size-px max-sm:top-[12%] max-sm:left-[72%]"
       />
       <Container className="flex min-h-[110svh] flex-col items-center justify-center py-32 text-center text-ink">
         <h2 id="interlude-title" className="sr-only">

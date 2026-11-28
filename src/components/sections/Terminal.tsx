@@ -6,7 +6,8 @@ import type { TokenId } from '../../data/tokens';
 import { useTilt } from '../../hooks/useTilt';
 import { cn } from '../../lib/cn';
 import { Container } from '../ui/Container';
-import { RichText, plainText } from '../ui/RichText';
+import { plainText } from '../ui/RichText';
+import { RevealLines } from '../ui/Reveal';
 import { TokenTable } from '../terminal/TokenTable';
 import { MarketChart } from '../terminal/MarketChart';
 import { AgentPanel } from '../terminal/AgentPanel';
@@ -35,16 +36,17 @@ export function Terminal() {
       id="workspace"
       data-atmosphere="dark"
       aria-labelledby="workspace-title"
-      className="relative pb-20 sm:pb-28"
+      className="relative bg-forest pt-10 pb-20 sm:pb-28"
     >
       <Container>
         <div className="grid items-end gap-6 pb-12 text-terminal-ink md:grid-cols-[1.2fr_1fr] md:pb-16">
           <h2
             id="workspace-title"
+            data-reveal-group
             className="t-heading"
             aria-label={plainText(t('workspaceTitle'))}
           >
-            <RichText text={t('workspaceTitle')} />
+            <RevealLines text={t('workspaceTitle')} />
           </h2>
           <p className="max-w-[440px] text-[16px] leading-[1.65] text-terminal-ink/70 md:justify-self-end">
             {t('workspaceIntro')}

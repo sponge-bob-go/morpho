@@ -21,7 +21,7 @@ export function PreviewWindow({
       ref={ref}
       data-motion="instrument-panel"
       className={cn(
-        'panel-glint relative z-10 w-full max-w-[470px] overflow-hidden rounded-[20px] bg-cream/95 text-[#24352a] shadow-[0_1px_0_#ffffff_inset,0_40px_80px_-40px_#1d2b2399,0_12px_24px_-16px_#1d2b2344] ring-1 ring-black/5 backdrop-blur',
+        'panel-glint relative z-10 w-full max-w-[470px] overflow-hidden rounded-[20px] bg-[#fbf8f0]/95 text-[#24352a] shadow-[0_1px_0_#ffffff_inset,0_40px_80px_-40px_#1d2b2399,0_12px_24px_-16px_#1d2b2344] ring-1 ring-black/5 backdrop-blur',
         className,
       )}
     >

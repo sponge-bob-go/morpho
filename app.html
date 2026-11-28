@@ -19,6 +19,18 @@
     />
   </head>
   <body class="workspace-body">
+    <script>
+      // Theme before paint: a saved choice, otherwise black for a dark system and beige otherwise.
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('morpho-theme');
+        } catch (error) {}
+        if (theme !== 'beige' && theme !== 'white' && theme !== 'black')
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'beige';
+        document.body.dataset.theme = theme;
+      })();
+    </script>
     <div id="workspace"></div>
     <noscript
       >Morpho Workspace — интерактивный демонстрационный интерфейс; включите JavaScript.</noscript

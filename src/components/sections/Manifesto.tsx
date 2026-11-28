@@ -28,10 +28,11 @@ export function Manifesto() {
           loading="lazy"
           className="size-full max-w-none object-cover object-[47%_50%]"
         />
+        <div className="night-veil absolute inset-0" />
       </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,#0c1512_0%,#0c1512cc_8%,#0c151200_30%,#f2ede200_72%,#f2ede2_100%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,#0c1512_0%,#0c1512cc_8%,#0c151200_30%,transparent_72%,var(--color-paper)_100%)]"
       />
       <span
         data-butterfly-anchor="interlude"
@@ -54,7 +55,7 @@ export function Manifesto() {
             const accent = part.startsWith('*');
             const words = (accent ? part.slice(1, -1) : part).split(/(\s+)/);
             return (
-              <span key={index} className={accent ? 'accent block pt-3 text-[#2d3f35]' : undefined}>
+              <span key={index} className={accent ? 'accent block pt-3 text-ink/85' : undefined}>
                 {words.map((word, wordIndex) =>
                   /^\s+$/.test(word) ? (
                     word

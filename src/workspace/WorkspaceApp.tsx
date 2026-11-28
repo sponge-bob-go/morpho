@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Globe, List, MessageSquarePlus, PanelLeft, PanelRight, Sprout } from 'lucide-react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { cn } from '../lib/cn';
+import type { Theme } from '../lib/theme';
+import { saveTheme } from '../lib/theme';
 import type { ViewId } from './data';
 import { items, statusOrder, views } from './data';
 import { Sidebar } from './components/Sidebar';
@@ -18,8 +20,6 @@ import type { Command } from './components/CommandPalette';
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-
-const themeKey = 'morpho-workspace-theme';
 
 /**
  * Morpho Workspace — a field journal for market research, built as a desktop
@@ -39,35 +39,25 @@ export function WorkspaceApp() {
   const [agent, setAgent] = useState(false);
   const [palette, setPalette] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<Theme>('beige');
   const composer = useRef<HTMLTextAreaElement>(null);
   const pendingG = useRef(0);
 
-  // Theme: a saved choice wins, otherwise follow the system.
+  // Theme: chosen before paint by app.html (saved choice or system), shared with the site.
   useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem(themeKey);
-    } catch {
-      /* Storage can be unavailable; the system preference still applies. */
-    }
-    setDark(saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
+    setTheme((document.body.dataset.theme as Theme) || 'beige');
   }, []);
-  useEffect(() => {
-    document.body.classList.toggle('dark', dark);
+  const chooseTheme = (next: Theme) => {
+    setTheme(next);
+    saveTheme(next);
+    document.body.dataset.theme = next;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#111513' : '#ebeae3');
-  }, [dark]);
-  const toggleTheme = () =>
-    setDark((value) => {
-      try {
-        localStorage.setItem(themeKey, value ? 'light' : 'dark');
-      } catch {
-        /* The toggle still works for this session. */
-      }
-      return !value;
-    });
+      ?.setAttribute(
+        'content',
+        next === 'black' ? '#111513' : next === 'white' ? '#f3f3f1' : '#ebeae3',
+      );
+  };
 
   // Panels open by default only where they fit beside the list.
   useEffect(() => {
@@ -264,7 +254,7 @@ export function WorkspaceApp() {
           >
             <Sidebar
               view={view}
-              dark={dark}
+              theme={theme}
               onView={(next) => {
                 setView(next);
                 setDetailOpen(false);
@@ -273,7 +263,7 @@ export function WorkspaceApp() {
               onOpenPalette={() => setPalette(true)}
               onAsk={openAgent}
               onHide={() => setSidebar(false)}
-              onToggleTheme={toggleTheme}
+              onTheme={chooseTheme}
             />
           </div>
         </>

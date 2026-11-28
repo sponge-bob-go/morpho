@@ -5,17 +5,17 @@ import {
   Eye,
   Inbox,
   Lightbulb,
-  Moon,
   PanelLeftClose,
   Radar,
   Search,
   SquarePen,
-  Sun,
   Workflow,
 } from 'lucide-react';
 import type { ViewId } from '../data';
 import { items, views, watchlist } from '../data';
 import { cn } from '../../lib/cn';
+import type { Theme } from '../../lib/theme';
+import { themes } from '../../lib/theme';
 import { ButterflyMark, Keycap, TokenMark, ToolButton } from './ui';
 
 const icons: Record<ViewId, typeof Inbox> = {
@@ -50,20 +50,20 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function Sidebar({
   view,
-  dark,
+  theme,
   onView,
   onOpenPalette,
   onAsk,
   onHide,
-  onToggleTheme,
+  onTheme,
 }: {
   view: ViewId;
-  dark: boolean;
+  theme: Theme;
   onView: (view: ViewId) => void;
   onOpenPalette: () => void;
   onAsk: () => void;
   onHide: () => void;
-  onToggleTheme: () => void;
+  onTheme: (theme: Theme) => void;
 }) {
   const count = (id: ViewId) =>
     id === 'inbox'
@@ -205,11 +205,30 @@ export function Sidebar({
             href="/"
             className="ml-auto rounded-md px-2 py-1 text-[12px] text-ws-ink-3 hover:bg-ws-hover hover:text-ws-ink"
           >
-            Сайт Morpho
+            Сайт
           </a>
-          <ToolButton label={dark ? 'Светлая тема' : 'Тёмная тема'} onClick={onToggleTheme}>
-            {dark ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
-          </ToolButton>
+          <div role="radiogroup" aria-label="Тема" className="flex">
+            {themes.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                role="radio"
+                aria-checked={theme === entry.id}
+                aria-label={`${entry.label} тема`}
+                title={`${entry.label} тема`}
+                onClick={() => onTheme(entry.id)}
+                className="grid size-7 place-items-center rounded-full hover:bg-ws-hover"
+              >
+                <span
+                  className={cn(
+                    'size-3 rounded-full ring-1 ring-ws-line-strong transition-transform',
+                    theme === entry.id && 'scale-125 ring-2 ring-ws-accent',
+                  )}
+                  style={{ background: entry.swatch }}
+                />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </aside>

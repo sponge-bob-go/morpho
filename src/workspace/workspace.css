@@ -36,7 +36,20 @@
   scrollbar-color: rgb(27 38 32 / 0.18) transparent;
 }
 
-.workspace-body.dark {
+.workspace-body[data-theme='white'] {
+  --ws-chrome: #f3f3f1;
+  --ws-sheet: #ffffff;
+  --ws-sunken: #f6f6f4;
+  --ws-hover: rgb(20 24 22 / 0.045);
+  --ws-selected: rgb(47 95 207 / 0.09);
+  --ws-line: rgb(20 24 22 / 0.08);
+  --ws-line-strong: rgb(20 24 22 / 0.14);
+  --ws-ink: #141816;
+  --ws-ink-2: #4d524f;
+  --ws-ink-3: #8a8e8b;
+}
+
+.workspace-body[data-theme='black'] {
   --ws-chrome: #111513;
   --ws-sheet: #181c1a;
   --ws-sunken: #1d2220;
@@ -128,7 +141,7 @@
   background: rgb(20 26 22 / 0.28);
   animation: ws-fade 0.14s ease-out;
 }
-.dark .ws-overlay {
+[data-theme='black'] .ws-overlay {
   background: rgb(0 0 0 / 0.5);
 }
 .ws-palette {
@@ -170,7 +183,7 @@
   --plant-soil: rgb(120 98 66 / 0.1);
   --plant-pollen: #e9b23c;
 }
-.workspace-body.dark {
+.workspace-body[data-theme='black'] {
   --plant-stem: #8fb07f;
   --plant-leaf: #7fae6c;
   --plant-dry: #b59a62;

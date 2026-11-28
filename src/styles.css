@@ -182,12 +182,7 @@
     line-height: 1;
   }
   .accent {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    font-size: 1.1em;
-    line-height: 0.9;
+    color: color-mix(in oklab, currentColor 52%, transparent);
   }
   /* A quiet sentence-case label; used only where it carries information. */
   .label {
@@ -495,43 +490,18 @@
   }
 
   /* Hero intro: hidden only while html.intro is set (see index.html and useHeroIntro). */
-  [data-intro='signature'] {
+  .preloader {
     display: none;
   }
-  .intro [data-intro='signature'] {
+  .intro .preloader {
     display: block;
+  }
+  .intro [data-letter] {
+    transform: translateY(105%);
   }
   .intro [data-intro='line'],
   .intro [data-intro='rise'] {
     opacity: 0;
-  }
-  .signature text {
-    fill: #ffe6ad;
-    fill-opacity: 0;
-    stroke: #fff2cf;
-    stroke-width: 1.6;
-    stroke-dasharray: 2600;
-    stroke-dashoffset: 2600;
-    paint-order: stroke;
-  }
-  .signature {
-    filter: drop-shadow(0 0 6px #f4c362cc) drop-shadow(0 0 26px #f4c36288);
-  }
-  /* A slow sweep of pollen light across the first headline line. */
-  .sheen {
-    background: linear-gradient(
-        100deg,
-        currentColor 0 40%,
-        #9a6c16 46%,
-        #f4c362 50%,
-        #9a6c16 54%,
-        currentColor 60% 100%
-      )
-      0 0 / 260% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: sheen 11s 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
 
   /* Header progress line driven by the page scroll where supported */
@@ -579,15 +549,6 @@
   }
   to {
     transform: translateX(-0.8%);
-  }
-}
-@keyframes sheen {
-  0% {
-    background-position: 100% 0;
-  }
-  30%,
-  100% {
-    background-position: 0% 0;
   }
 }
 @property --spin {
@@ -658,4 +619,95 @@
   .magnetic {
     translate: none !important;
   }
+}
+
+/* ---------- Themes: beige is the default; white and black override the tokens ---------- */
+:root[data-theme='white'] {
+  --color-paper: #ffffff;
+  --color-cream: #ffffff;
+  --color-line: #e7e7e3;
+  --color-muted: #5b605c;
+  --color-sage: #f1f4f0;
+  --color-blush: #f7f3f0;
+  --color-sand: #f5f3ee;
+  scrollbar-color: #b9bdb8 #ffffff;
+}
+:root[data-theme='black'] {
+  --color-paper: #0a0b0a;
+  --color-cream: #141513;
+  --color-ink: #f1eee6;
+  --color-muted: #a3a69f;
+  --color-line: #2a2c29;
+  --color-blue: #8cb4ff;
+  --color-olive: #a9cba6;
+  --color-sage: #111713;
+  --color-blush: #171413;
+  --color-sand: #15140f;
+  --color-moss: #0f1913;
+  --color-forest: #060807;
+  color-scheme: dark;
+  scrollbar-color: #3a3d39 #0a0b0a;
+}
+:root[data-theme='black'] ::selection {
+  color: #0a0b0a;
+}
+/* Night: photographs are graded down so light type stays readable. */
+.night-veil {
+  opacity: 0;
+  background: linear-gradient(180deg, #05080b8c, #070a0861 55%, #0a0b0ad9);
+  transition: opacity 0.6s;
+}
+:root[data-theme='black'] .night-veil {
+  opacity: 1;
+}
+:root[data-theme='black'] .glass,
+:root[data-theme='black'] .btn-glass {
+  background: linear-gradient(160deg, #ffffff14, #ffffff06);
+  border-color: #ffffff1f;
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    0 20px 50px -24px #000000aa;
+}
+:root[data-theme='black'] .btn-glass:hover {
+  background: #ffffff1f;
+}
+:root[data-theme='black'] [data-motion='plant'] {
+  mix-blend-mode: normal;
+  opacity: 0.5;
+}
+.ink-pollen {
+  color: color-mix(in oklab, var(--color-pollen) 45%, var(--color-ink));
+}
+
+/* ---------- Agency layer: cursor, line masks, marquee, preloader, curtain ---------- */
+.has-cursor [data-cursor],
+.has-cursor [data-cursor] * {
+  cursor: none;
+}
+.cursor-ring {
+  border: 1.5px solid #fff;
+  mix-blend-mode: difference;
+  transition:
+    width 0.35s var(--ease-morpho),
+    height 0.35s var(--ease-morpho),
+    opacity 0.3s;
+}
+.cursor-label {
+  transition:
+    transform 0.45s var(--ease-morpho),
+    opacity 0.3s;
+}
+/* Each heading line sits in its own mask; the text slides up from below. */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.06em 0.16em;
+  margin-block: -0.06em -0.16em;
+}
+.reveal-line > span {
+  display: block;
+}
+.marquee-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-ink);
 }

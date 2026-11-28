@@ -19,6 +19,11 @@
     />
     <meta name="theme-color" content="#f2ede2" />
     <script>
+      // Theme before paint: beige unless the visitor chose white or black.
+      try {
+        var theme = localStorage.getItem('morpho-theme');
+        if (theme === 'white' || theme === 'black') document.documentElement.dataset.theme = theme;
+      } catch (error) {}
       // The hero intro plays once on a plain visit; with an anchor or reduced motion the page is shown at rest.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash) {
         document.documentElement.classList.add('intro');

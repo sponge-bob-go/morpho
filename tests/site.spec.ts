@@ -106,3 +106,21 @@ test('supports touch navigation and reduced motion', async ({ browser }) => {
   await expect(page.locator('h1')).toBeVisible();
   await context.close();
 });
+
+test('switches between beige, white and black themes and shares the choice with the app', async ({
+  page,
+}) => {
+  await page.goto('/#main');
+  const themes = page.getByRole('radiogroup', { name: 'Тема' }).first();
+  await themes.getByRole('radio', { name: 'Чёрная' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'black');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'black');
+  await page.goto('/app.html');
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'black');
+  await page.getByRole('radio', { name: 'Белая тема' }).click();
+  await page.goto('/#main');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'white');
+  await page.getByRole('radio', { name: 'Бежевая' }).first().click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
+});

@@ -108,6 +108,8 @@ export function PollenField() {
     };
 
     const modeAt = (documentY: number): Mode => {
+      // At night the whole page glows.
+      if (document.documentElement.dataset.theme === 'black') return 'dark';
       for (const region of regions)
         if (documentY >= region.top && documentY < region.bottom) return region.mode;
       return 'light';

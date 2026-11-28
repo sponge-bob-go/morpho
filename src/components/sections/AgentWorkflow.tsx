@@ -2,6 +2,7 @@ import { BarChart3, ChartSpline, Newspaper } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { Container } from '../ui/Container';
 import { RichText } from '../ui/RichText';
+import { RevealLines } from '../ui/Reveal';
 
 /**
  * The agent as a constellation: a question travels through MCP to three sources and
@@ -35,13 +36,13 @@ export function AgentWorkflow() {
       />
       <Container className="grid grid-cols-1 items-center gap-14 md:grid-cols-[1fr_1.1fr] md:gap-16">
         <div>
-          <h2 className="t-heading">
-            <RichText text={t('agentsTitle')} />
+          <h2 data-reveal-group className="t-heading">
+            <RevealLines text={t('agentsTitle')} />
           </h2>
           <p className="mt-8 max-w-[480px] text-[16px] leading-[1.7] text-terminal-ink/70">
             {t('agentsIntro')}
           </p>
-          <p className="mt-8 border-l border-pollen/50 pl-5 font-serif text-[26px] leading-[1.25] italic">
+          <p className="mt-8 border-l border-pollen/50 pl-5 text-[22px] leading-[1.3] font-[440] tracking-[-0.02em]">
             <RichText text={t('agentsConclusion')} />
           </p>
           <a
@@ -98,7 +99,7 @@ export function AgentWorkflow() {
             <span className="hidden text-[12px] text-terminal-ink/55 sm:inline">
               {t('diagramTask')}
             </span>
-            <p className="mt-1.5 font-serif text-[clamp(19px,4.4vw,26px)] leading-[1.2] italic">
+            <p className="mt-1.5 text-[clamp(16px,3.6vw,21px)] leading-[1.25] font-[460] tracking-[-0.02em]">
               <RichText text={t('diagramQuestion')} />
             </p>
           </div>

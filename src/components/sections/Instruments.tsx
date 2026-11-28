@@ -1,49 +1,37 @@
-import type { CSSProperties, FocusEvent } from 'react';
+import type { CSSProperties } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { instruments } from '../../data/instruments';
 import type { InstrumentKind } from '../../data/instruments';
-import type { MessageKey } from '../../content/messages';
 import { cn } from '../../lib/cn';
 import { Container } from '../ui/Container';
 import { DemoLink } from '../ui/Button';
-import { RichText } from '../ui/RichText';
+import { RevealLines } from '../ui/Reveal';
 import { DiscoveryPreview } from '../instruments/DiscoveryPreview';
 import { AnalyticsPreview } from '../instruments/AnalyticsPreview';
 import { AgentPreview } from '../instruments/AgentPreview';
 import { MonitorPreview } from '../instruments/MonitorPreview';
 
-const variants: Record<
-  InstrumentKind,
-  { surface: string; orb: string; plant: string; muted: string; chip: MessageKey; value?: string }
-> = {
+const surfaces: Record<InstrumentKind, { surface: string; plant: string; wide: boolean }> = {
   discovery: {
-    surface: 'bg-sage text-ink',
-    orb: '#f4c36266',
-    plant: 'h-[125%] -right-[18%] -top-[18%] rotate-[8deg] mix-blend-multiply',
-    muted: 'text-ink/65',
-    chip: 'sceneSignal',
+    surface: 'var(--color-sage)',
+    plant: 'right-[-6%] top-[-14%] h-[135%] rotate-[8deg]',
+    wide: true,
   },
   engine: {
-    surface: 'bg-blush text-ink',
-    orb: '#e8a4a055',
-    plant: 'h-[118%] -left-[22%] -top-[10%] -rotate-[6deg] mix-blend-multiply',
-    muted: 'text-ink/65',
-    chip: 'sceneVolumeDelta',
-    value: '+86.4%',
+    surface: 'var(--color-blush)',
+    plant: 'left-[-20%] top-[-6%] h-[120%] -rotate-[6deg]',
+    wide: false,
   },
   agents: {
-    surface: 'bg-moss text-terminal-ink',
-    orb: '#8cc0ff44',
-    plant: 'h-[120%] -right-[16%] -top-[14%] rotate-[6deg] opacity-50 mix-blend-screen',
-    muted: 'text-terminal-ink/65',
-    chip: 'sceneEvidence',
+    surface: 'var(--color-moss)',
+    plant: 'right-[-24%] top-[-10%] h-[125%] rotate-[6deg]',
+    wide: false,
   },
   monitor: {
-    surface: 'bg-sand text-ink',
-    orb: '#f4c36255',
-    plant: 'h-[118%] -right-[14%] -top-[12%] -rotate-[8deg] mix-blend-multiply',
-    muted: 'text-ink/65',
-    chip: 'fourSignals',
+    surface: 'var(--color-sand)',
+    plant: 'left-[-4%] top-[-16%] h-[135%] -rotate-[8deg]',
+    wide: true,
   },
 };
 
@@ -61,111 +49,50 @@ function Preview({ kind }: { kind: InstrumentKind }) {
 }
 
 /**
- * Cards stack on desktop, so a card's controls can sit under the next one. When focus
- * enters a card, bring it to the moment where it has just stuck and is fully uncovered.
+ * Capabilities as large media, in the manner of a studio's case studies: a botanical
+ * plate fills the frame, the product window floats inside it at a different depth.
  */
-function revealCard(event: FocusEvent<HTMLElement>) {
-  const article = event.currentTarget;
-  if (getComputedStyle(article).position !== 'sticky') return;
-  const list = article.parentElement;
-  if (!list) return;
-  const cards = [...list.children] as HTMLElement[];
-  const index = cards.indexOf(article);
-  const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-  let natural = list.getBoundingClientRect().top + window.scrollY;
-  for (let i = 0; i < index; i++) natural += cards[i].offsetHeight + gap;
-  const stickTop = parseFloat(getComputedStyle(article).top) || 0;
-  const target = natural - stickTop;
-  if (Math.abs(window.scrollY - target) > 4)
-    window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
-}
-
 export function Instruments({ onExplore }: { onExplore: (step: number) => void }) {
   const { t } = useLanguage();
   return (
     <section
       id="features"
       data-atmosphere="light"
-      className="relative bg-paper pt-24 pb-16 sm:pt-32 md:pb-28"
+      className="relative bg-paper pt-16 pb-24 sm:pb-36"
     >
-      <Container className="mb-12 grid gap-6 md:mb-20 md:grid-cols-[1.3fr_1fr] md:items-end">
-        <h2 className="t-heading">
-          <RichText text={t('featuresTitle')} />
+      <Container>
+        <div className="flex items-end justify-between border-b border-line pb-4 text-[14px]">
+          <span>{t('highlights')}</span>
+          <a href="/app.html" className="link-underline relative inline-flex items-center gap-1.5">
+            {t('openApp')}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </div>
+        <h2 data-reveal-group className="t-heading mt-10 max-w-[1100px] sm:mt-14">
+          <RevealLines text={t('featuresTitle')} />
         </h2>
-        <p className="max-w-[400px] text-[16px] leading-[1.65] text-muted md:justify-self-end">
+        <p className="mt-6 max-w-[420px] text-[16px] leading-[1.6] text-muted">
           {t('featuresIntro')}
         </p>
-      </Container>
-      <Container className="flex flex-col gap-5 md:gap-8">
-        {instruments.map((instrument, index) => {
-          const variant = variants[instrument.kind];
-          const reversed = instrument.kind === 'engine';
-          const dark = instrument.kind === 'agents';
-          return (
-            <article
-              key={instrument.kind}
-              data-scene="instrument"
-              data-instrument={instrument.kind}
-              className="md:sticky"
-              style={{ top: 92 + index * 16 }}
-              onFocus={revealCard}
-            >
-              <div
-                data-card
-                className={cn(
-                  'grain relative isolate grid origin-top overflow-hidden rounded-[28px] md:min-h-[min(680px,calc(100svh-150px))] md:grid-cols-2 md:rounded-[36px]',
-                  variant.surface,
-                )}
+
+        <div className="mt-14 grid gap-x-5 gap-y-16 md:mt-20 md:grid-cols-2">
+          {instruments.map((instrument, index) => {
+            const look = surfaces[instrument.kind];
+            const dark = instrument.kind === 'agents';
+            return (
+              <article
+                key={instrument.kind}
+                data-scene="instrument"
+                data-instrument={instrument.kind}
+                className={cn(look.wide && 'md:col-span-2')}
               >
                 <div
-                  data-dim
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-30 bg-forest opacity-0"
-                />
-                <div
-                  aria-hidden="true"
-                  className="glow-orb pointer-events-none absolute -z-10 size-[620px] rounded-full"
-                  style={
-                    {
-                      '--orb': variant.orb,
-                      [reversed ? 'left' : 'right']: '-6%',
-                      top: '10%',
-                    } as CSSProperties
-                  }
-                />
-                <div
+                  data-cursor={t('cursorOpen')}
                   className={cn(
-                    'relative z-10 flex flex-col p-6 pt-7 sm:p-10 md:p-12 lg:p-14',
-                    reversed && 'md:col-start-2 md:row-start-1',
+                    'group relative isolate grid place-items-center overflow-hidden rounded-[24px] px-4 py-10 [perspective:1400px] sm:px-10',
+                    look.wide ? 'aspect-[4/5] sm:aspect-[16/10] md:aspect-[16/8]' : 'aspect-[4/5]',
                   )}
-                >
-                  <div
-                    className={cn('flex items-center gap-3 font-mono text-[12px]', variant.muted)}
-                  >
-                    <span>{String(index + 1).padStart(2, '0')}</span>
-                    <span className="h-px w-8 bg-current opacity-40" />
-                    <span>{instrument.name}</span>
-                  </div>
-                  <h3 className="mt-8 text-[clamp(38px,9.5vw,48px)] leading-[0.98] font-[450] tracking-[-0.05em] md:mt-auto md:text-[clamp(48px,5vw,76px)]">
-                    <RichText text={t(instrument.title)} />
-                  </h3>
-                  <p className={cn('mt-6 max-w-[440px] text-[16px] leading-[1.65]', variant.muted)}>
-                    {t(instrument.description)}
-                  </p>
-                  <div>
-                    <DemoLink
-                      onClick={() => onExplore(instrument.step)}
-                      className={dark ? 'text-terminal-ink' : 'text-ink'}
-                    >
-                      {t('tryInstrument')}
-                    </DemoLink>
-                  </div>
-                </div>
-                <div
-                  className={cn(
-                    'relative flex min-h-[460px] items-center justify-center px-4 pt-4 pb-16 [perspective:1400px] sm:min-h-[520px] sm:px-10 md:min-h-0 md:py-14',
-                    reversed && 'md:col-start-1 md:row-start-1',
-                  )}
+                  style={{ background: look.surface } as CSSProperties}
                 >
                   <img
                     data-motion="plant"
@@ -175,46 +102,48 @@ export function Instruments({ onExplore }: { onExplore: (step: number) => void }
                     height={instrument.kind === 'discovery' ? 1536 : 1024}
                     loading="lazy"
                     className={cn(
-                      'pointer-events-none absolute -z-10 w-auto max-w-none object-contain',
-                      variant.plant,
+                      'pointer-events-none absolute -z-10 w-auto max-w-none object-contain transition-transform duration-[1.2s] ease-(--ease-morpho) group-hover:scale-[1.04]',
+                      dark ? 'opacity-50 mix-blend-screen' : 'mix-blend-multiply',
+                      look.plant,
                     )}
                   />
-                  <Preview kind={instrument.kind} />
-                  <div
-                    data-motion="chip"
-                    aria-hidden="true"
-                    className={cn(
-                      'absolute z-20 hidden items-center gap-2.5 rounded-full px-4 py-2.5 text-[12.5px] sm:flex',
-                      dark ? 'glass-dark text-terminal-ink' : 'glass text-ink',
-                      reversed ? 'right-[8%] bottom-[14%]' : 'top-[12%] left-[6%]',
-                    )}
-                  >
-                    <span className="pollen-dot live" />
-                    {t(variant.chip)}
-                    {variant.value && <span className="font-mono">{variant.value}</span>}
+                  <div data-motion="pip" className="w-full max-w-[460px]">
+                    <Preview kind={instrument.kind} />
                   </div>
-                  <p
+                  <span
                     className={cn(
-                      'absolute inset-x-6 bottom-5 font-serif text-[17px] leading-snug italic md:bottom-8',
-                      variant.muted,
-                      reversed ? 'md:left-10' : 'md:left-auto md:right-12 md:text-right',
+                      'absolute top-4 left-4 rounded-full px-3.5 py-1.5 text-[13px]',
+                      dark ? 'glass-dark text-terminal-ink' : 'glass text-ink',
                     )}
                   >
-                    {t(instrument.caption)}
-                  </p>
+                    {String(index + 1).padStart(2, '0')} {instrument.name}
+                  </span>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+                <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr] sm:gap-8">
+                  <h3 className="text-[clamp(26px,2.6vw,38px)] leading-[1.02] font-[460] tracking-[-0.04em]">
+                    {t(instrument.title)}
+                  </h3>
+                  <div>
+                    <p className="max-w-[440px] text-[15.5px] leading-[1.6] text-muted">
+                      {t(instrument.description)}
+                    </p>
+                    <DemoLink onClick={() => onExplore(instrument.step)} className="mt-5 text-ink">
+                      {t('tryInstrument')}
+                    </DemoLink>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </Container>
       <span
         data-butterfly-anchor="features"
-        data-scale="0.5"
-        data-scale-mobile="0.6"
+        data-scale="0.45"
+        data-scale-mobile="0.55"
         data-side="1"
         aria-hidden="true"
-        className="absolute top-[150px] right-[8%] size-px md:top-[110px]"
+        className="absolute top-[150px] right-[8%] size-px"
       />
     </section>
   );

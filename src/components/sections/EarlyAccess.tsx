@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { artwork } from '../../lib/assets';
 import { Container } from '../ui/Container';
-import { RichText } from '../ui/RichText';
+import { RevealLines } from '../ui/Reveal';
 
 export function EarlyAccess() {
   const { t } = useLanguage();
@@ -21,7 +21,7 @@ export function EarlyAccess() {
     <section
       id="access"
       data-atmosphere="dark"
-      className="relative isolate overflow-clip bg-forest text-terminal-ink"
+      className="relative isolate overflow-clip rounded-b-[28px] bg-forest text-terminal-ink shadow-[0_40px_80px_-30px_#000000aa] sm:rounded-b-[40px]"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10">
         <img
@@ -54,8 +54,11 @@ export function EarlyAccess() {
           <span className="pollen-dot live" aria-hidden="true" />
           {t('sectionAccess')}
         </p>
-        <h2 className="t-display mt-8 text-[clamp(40px,10.5vw,58px)] sm:text-[clamp(58px,8vw,112px)]">
-          <RichText text={t('accessTitle')} />
+        <h2
+          data-reveal-group
+          className="t-display mt-8 text-[clamp(40px,10.5vw,58px)] sm:text-[clamp(58px,8vw,112px)]"
+        >
+          <RevealLines text={t('accessTitle')} />
         </h2>
         <p className="mt-8 max-w-[460px] text-[17px] leading-[1.6] text-terminal-ink/70">
           {t('accessDescription')}

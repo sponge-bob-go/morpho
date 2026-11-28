@@ -8,6 +8,7 @@ import { gsap, useGSAP } from '../../lib/animation';
 import { cn } from '../../lib/cn';
 import { Container } from '../ui/Container';
 import { RichText } from '../ui/RichText';
+import { RevealLines } from '../ui/Reveal';
 import { StageVisual } from '../research/StageVisual';
 
 type Props = {
@@ -67,8 +68,8 @@ export function Research({ selected, onSelect, sectionRef }: Props) {
     >
       <Container>
         <div className="grid gap-6 md:grid-cols-[1.3fr_1fr] md:items-end">
-          <h2 className="t-heading">
-            <RichText text={t('researchTitle')} />
+          <h2 data-reveal-group className="t-heading">
+            <RevealLines text={t('researchTitle')} />
           </h2>
           <div className="max-w-[400px] text-[16px] leading-[1.65] text-muted md:justify-self-end">
             <p>{t('researchIntro')}</p>
@@ -153,7 +154,7 @@ export function Research({ selected, onSelect, sectionRef }: Props) {
         >
           <div ref={copy} className="md:pt-6">
             <span className="font-mono text-[12px] text-olive">{step.context}</span>
-            <h3 className="mt-4 font-serif text-[clamp(34px,8vw,40px)] leading-[1.02] font-medium tracking-[-0.025em] md:text-[clamp(40px,3.6vw,54px)]">
+            <h3 className="mt-4 text-[clamp(30px,7vw,38px)] leading-[1.04] font-[460] tracking-[-0.04em] md:text-[clamp(36px,3.2vw,48px)]">
               <RichText text={step.title} accentClassName="italic" />
             </h3>
             <p className="mt-6 max-w-[460px] text-[16px] leading-[1.7] text-muted">

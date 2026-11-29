@@ -80,8 +80,10 @@ function makeCandles(token: string): Candle[] {
     out.push({ o, h, l, c, v });
     price = c;
   }
-  const scale = (basePrice[token] ?? 0.01) / price;
-  return out.map((d) => ({
+  // A falling token plays the same story backwards, so its chart agrees with its numbers.
+  const story = isFalling(token) ? out.reverse().map((d) => ({ ...d, o: d.c, c: d.o })) : out;
+  const scale = (basePrice[token] ?? 0.01) / story[story.length - 1].c;
+  return story.map((d) => ({
     o: d.o * scale,
     h: d.h * scale,
     l: d.l * scale,
@@ -90,7 +92,27 @@ function makeCandles(token: string): Candle[] {
   }));
 }
 
-function makeMarks(data: Candle[]): Mark[] {
+function makeMarks(data: Candle[], falling: boolean): Mark[] {
+  const marks = baseMarks(data);
+  if (!falling) return marks;
+  // Mirror the marks with the story; the wallet leaves instead of entering.
+  return marks.map((mark) => {
+    if (mark.kind === 'level') return mark;
+    const from = N - 1 - mark.to;
+    const to = N - 1 - mark.from;
+    if (mark.kind !== 'point') return { ...mark, from, to };
+    return {
+      ...mark,
+      from,
+      to,
+      price: data[from].l,
+      title: 'Выход 7xQ…f2',
+      detail: 'Один кошелёк продал 182 SOL за 40 минут до обвала.',
+    };
+  });
+}
+
+function baseMarks(data: Candle[]): Mark[] {
   const support = Math.min(...data.slice(76, 94).map((d) => d.l));
   return [
     {
@@ -157,6 +179,8 @@ function fmt(value: number) {
 const hourLabel = (index: number) =>
   `${String((((14 - (N - 1 - index)) % 24) + 24) % 24).padStart(2, '0')}:00`;
 const deltaOf = (item: Item) => item.metrics[0]?.delta ?? '';
+const isFalling = (token: string) =>
+  isDown(deltaOf(tokens.find((entry) => entry.token === token) ?? tokens[0]));
 const isDown = (delta: string) => delta.startsWith('−') || delta.startsWith('-');
 const byId = (id: string) => items.find((entry) => entry.id === id) ?? tokens[0];
 
@@ -1038,7 +1062,7 @@ export function StudioApp() {
   const timers = useRef<number[]>([]);
   const item = byId(active);
   const data = useMemo(() => makeCandles(item.token), [item.token]);
-  const marks = useMemo(() => makeMarks(data), [data]);
+  const marks = useMemo(() => makeMarks(data, isFalling(item.token)), [data, item.token]);
   const delta = deltaOf(item);
 
   const reset = () => {

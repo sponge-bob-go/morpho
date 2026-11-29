@@ -7,7 +7,15 @@ on:
   push:
     branches: ['claude/focused-cray-3m17dc']
     tags: ['v*']
-    paths: ['src/**', 'electron/**', 'public/**', '*.html', 'package.json', '.github/workflows/desktop.yml']
+    paths:
+      [
+        'src/**',
+        'electron/**',
+        'public/**',
+        '*.html',
+        'package.json',
+        '.github/workflows/desktop.yml',
+      ]
 
 permissions:
   contents: write

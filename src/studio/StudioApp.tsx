@@ -17,6 +17,7 @@ import type { Item } from '../workspace/data';
 import { items } from '../workspace/data';
 import { seeded } from '../workspace/botany';
 import { ButterflyMark } from '../workspace/components/ui';
+import { artwork } from '../lib/assets';
 import { cn } from '../lib/cn';
 
 /*
@@ -52,7 +53,7 @@ const basePrice: Record<string, number> = {
 };
 const tokens = items.filter((item) => item.view === 'signals');
 const theses = items.filter((item) => item.view === 'theses');
-const panel = 'rounded-[12px] border border-[var(--line)] bg-[var(--surface)]';
+const panel = 'liquid rounded-[14px]';
 
 /* ------------------------------------------------------------------ data */
 
@@ -727,7 +728,7 @@ function BottomPanel({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 text-[12px]">
         {tab === 'trades' && (
           <table className="w-full">
-            <thead className="sticky top-0 bg-[var(--surface)] text-left text-[11.5px] text-[var(--ink-3)]">
+            <thead className="sticky top-0 bg-[rgb(22_21_19/0.7)] backdrop-blur-md text-left text-[11.5px] text-[var(--ink-3)]">
               <tr>
                 <th className="py-2 font-normal">Время</th>
                 <th className="font-normal">Кошелёк</th>
@@ -997,7 +998,7 @@ function Agent({
           setInput('');
         }}
       >
-        <label className="flex h-10 items-center gap-2 rounded-[10px] border border-[var(--line-2)] bg-[var(--canvas)] px-3 focus-within:border-[rgb(74_134_255/0.6)]">
+        <label className="flex h-10 items-center gap-2 rounded-[10px] border border-[var(--line-2)] bg-[rgb(0_0_0/0.25)] px-3 focus-within:border-[rgb(74_134_255/0.6)]">
           <span className="structural-text text-[15px] font-semibold">›</span>
           <input
             value={input}
@@ -1090,7 +1091,11 @@ export function StudioApp() {
   };
 
   return (
-    <div className="studio flex h-dvh flex-col overflow-hidden">
+    <div className="studio isolate flex h-dvh flex-col overflow-hidden">
+      <div aria-hidden="true" className="studio-backdrop">
+        <img src={artwork.wingLeft} alt="" className="wing-a" />
+        <img src={artwork.wingRight} alt="" className="wing-b" />
+      </div>
       {/* title bar */}
       <header className="drag grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4">
         <span className="flex items-center gap-2.5">
@@ -1149,7 +1154,12 @@ export function StudioApp() {
         </div>
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5">
-          <section className={cn(panel, 'flex min-h-0 flex-1 flex-col overflow-hidden')}>
+          <section
+            className={cn(
+              'editor-glass rounded-[14px]',
+              'flex min-h-0 flex-1 flex-col overflow-hidden',
+            )}
+          >
             {/* tabs */}
             <div
               role="tablist"

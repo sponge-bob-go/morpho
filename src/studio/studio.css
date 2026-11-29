@@ -252,3 +252,80 @@
 .studio .glass {
   --ink-3: #a29b90;
 }
+
+/* ---------- Live market ---------- */
+.flash-up {
+  animation: flash-up 0.9s ease-out;
+}
+.flash-down {
+  animation: flash-down 0.9s ease-out;
+}
+@keyframes flash-up {
+  from {
+    background-color: rgb(108 194 138 / 0.28);
+  }
+}
+@keyframes flash-down {
+  from {
+    background-color: rgb(229 128 106 / 0.28);
+  }
+}
+.row-new {
+  animation: row-new 1.2s ease-out;
+}
+@keyframes row-new {
+  from {
+    background-color: rgb(255 244 228 / 0.09);
+  }
+}
+
+/* ---------- The agent's cursor: a second pointer on the chart ---------- */
+.agent-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 15;
+  pointer-events: none;
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.agent-cursor .tag {
+  transition: opacity 0.3s;
+}
+
+/* ---------- Plant grown from the same numbers as the checks ---------- */
+.studio {
+  --plant-stem: #8fb07f;
+  --plant-leaf: #7fae6c;
+  --plant-dry: #b59a62;
+  --plant-root: rgb(196 170 128 / 0.45);
+  --plant-soil: rgb(196 170 128 / 0.08);
+  --plant-pollen: #f0c35a;
+  --ws-sheet: #131210;
+  --ws-line-strong: rgb(255 244 228 / 0.12);
+}
+
+/* ---------- Command palette ---------- */
+.palette-backdrop {
+  background: rgb(5 5 4 / 0.5);
+  animation: line-in 0.15s ease-out;
+}
+.palette-panel {
+  animation: palette-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-up,
+  .flash-down,
+  .row-new,
+  .palette-panel {
+    animation: none;
+  }
+  .agent-cursor {
+    transition: none;
+  }
+}

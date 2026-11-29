@@ -1044,14 +1044,14 @@ function Analysis({
                 <li
                   key={entry.key}
                   className={cn(
-                    'flex justify-between gap-2 rounded px-1 transition-colors',
+                    'flex items-baseline gap-1.5 rounded px-1 py-px leading-tight transition-colors',
                     part === entry.key
                       ? 'bg-[rgb(74_134_255/0.14)] text-[var(--ink)]'
                       : 'text-[var(--ink-3)]',
                   )}
                 >
-                  <span>{entry.part}</span>
-                  <span>{entry.metric}</span>
+                  <span className="font-medium">{entry.part}</span>
+                  <span className="truncate opacity-75">{entry.metric}</span>
                 </li>
               ))}
             </ul>

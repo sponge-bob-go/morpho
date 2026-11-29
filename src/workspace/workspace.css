@@ -1,0 +1,256 @@
+/*
+ * Morpho Workspace — a field journal for market research.
+ * Linen window chrome, content on a white sheet, colour only where it means something.
+ * Light is the default; "forest night" follows the system or the toggle in the sidebar.
+ */
+.workspace-body {
+  --ws-chrome: #ebeae3;
+  --ws-sheet: #fdfcf9;
+  --ws-sunken: #f4f3ee;
+  --ws-hover: rgb(27 38 32 / 0.05);
+  --ws-selected: rgb(47 95 207 / 0.1);
+  --ws-line: rgb(27 38 32 / 0.08);
+  --ws-line-strong: rgb(27 38 32 / 0.15);
+  --ws-ink: #1b2620;
+  --ws-ink-2: #4b564e;
+  --ws-ink-3: #868d86;
+  --ws-accent: #2f5fcf;
+  --ws-up: #2b8450;
+  --ws-down: #c2513c;
+  --ws-new: #c98a12;
+  --ws-violet: #7656c2;
+  --ws-sheet-shadow:
+    0 0 0 1px rgb(27 38 32 / 0.07), 0 1px 2px rgb(27 38 32 / 0.04),
+    0 12px 32px -18px rgb(27 38 32 / 0.18);
+  --ws-pop-shadow:
+    0 0 0 1px rgb(27 38 32 / 0.08), 0 2px 6px rgb(27 38 32 / 0.06),
+    0 24px 64px -16px rgb(27 38 32 / 0.28);
+  color-scheme: light;
+  background: var(--ws-chrome);
+  color: var(--ws-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 430;
+  overflow: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(27 38 32 / 0.18) transparent;
+}
+
+.workspace-body[data-theme='white'] {
+  --ws-chrome: #f3f3f1;
+  --ws-sheet: #ffffff;
+  --ws-sunken: #f6f6f4;
+  --ws-hover: rgb(20 24 22 / 0.045);
+  --ws-selected: rgb(47 95 207 / 0.09);
+  --ws-line: rgb(20 24 22 / 0.08);
+  --ws-line-strong: rgb(20 24 22 / 0.14);
+  --ws-ink: #141816;
+  --ws-ink-2: #4d524f;
+  --ws-ink-3: #8a8e8b;
+}
+
+.workspace-body[data-theme='black'] {
+  --ws-chrome: #111513;
+  --ws-sheet: #181c1a;
+  --ws-sunken: #1d2220;
+  --ws-hover: rgb(255 255 255 / 0.045);
+  --ws-selected: rgb(134 168 255 / 0.14);
+  --ws-line: rgb(255 255 255 / 0.07);
+  --ws-line-strong: rgb(255 255 255 / 0.13);
+  --ws-ink: #e6eae5;
+  --ws-ink-2: #a8b0a9;
+  --ws-ink-3: #6e776f;
+  --ws-accent: #86a8ff;
+  --ws-up: #6cc28a;
+  --ws-down: #e58a74;
+  --ws-new: #e2b04c;
+  --ws-violet: #b39af0;
+  --ws-sheet-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -18px rgb(0 0 0 / 0.6);
+  --ws-pop-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+
+.workspace-body ::selection {
+  background: rgb(47 95 207 / 0.22);
+}
+.workspace-body :focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: -2px;
+  border-radius: 7px;
+}
+.workspace-body :is(input, textarea):focus-visible {
+  outline: none;
+}
+
+.ws-sheet {
+  background: var(--ws-sheet);
+  box-shadow: var(--ws-sheet-shadow);
+}
+.ws-pop {
+  background: var(--ws-sheet);
+  box-shadow: var(--ws-pop-shadow);
+}
+.ws-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Physical key caps: a lighter top face and a heavier bottom edge. */
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--ws-line-strong);
+  border-bottom-width: 2px;
+  background: var(--ws-sheet);
+  color: var(--ws-ink-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Electron: the chrome is the draggable region, controls opt out. */
+.drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* The agent is "thinking": a soft light passes across the words. */
+.thinking-text {
+  background: linear-gradient(
+      90deg,
+      var(--ws-ink-3) 0 35%,
+      var(--ws-ink) 50%,
+      var(--ws-ink-3) 65% 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ws-thinking 1.6s linear infinite;
+}
+
+.ws-overlay {
+  background: rgb(20 26 22 / 0.28);
+  animation: ws-fade 0.14s ease-out;
+}
+[data-theme='black'] .ws-overlay {
+  background: rgb(0 0 0 / 0.5);
+}
+.ws-palette {
+  animation: ws-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ws-slide {
+  animation: ws-slide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ws-thinking {
+  to {
+    background-position: -150% 0;
+  }
+}
+@keyframes ws-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ws-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(-4px);
+  }
+}
+@keyframes ws-slide {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+/* ---------- Botany: meadow plants and thesis vines ---------- */
+.workspace-body {
+  --plant-stem: #4f6b4a;
+  --plant-leaf: #6f9a5c;
+  --plant-dry: #c2a56a;
+  --plant-root: rgb(96 78 54 / 0.55);
+  --plant-soil: rgb(120 98 66 / 0.1);
+  --plant-pollen: #e9b23c;
+}
+.workspace-body[data-theme='black'] {
+  --plant-stem: #8fb07f;
+  --plant-leaf: #7fae6c;
+  --plant-dry: #b59a62;
+  --plant-root: rgb(196 170 128 / 0.4);
+  --plant-soil: rgb(196 170 128 / 0.07);
+  --plant-pollen: #f0c35a;
+}
+.plant-sway {
+  transform-box: view-box;
+  animation: plant-sway ease-in-out infinite alternate;
+}
+@keyframes plant-sway {
+  from {
+    transform: rotate(calc(var(--sway) * -1));
+  }
+  to {
+    transform: rotate(var(--sway));
+  }
+}
+/* A butterfly resting on a flower: wings open and close around the body. */
+.perched .wing-l,
+.perched .wing-r {
+  transform-box: fill-box;
+  animation: perched-flap 2.6s ease-in-out infinite;
+}
+.perched .wing-l {
+  transform-origin: right center;
+}
+.perched .wing-r {
+  transform-origin: left center;
+}
+@keyframes perched-flap {
+  0%,
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+  75% {
+    transform: scaleX(0.35);
+  }
+}
+
+/* A new signal slides in from the corner; a new selection settles into place. */
+.ws-toast {
+  animation: ws-toast 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ws-toast {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+.ws-enter {
+  animation: ws-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ws-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Field prototype: the flying agent beats its wings. */
+.perched-fly {
+  animation: perched-fly 0.32s ease-in-out infinite alternate;
+}
+@keyframes perched-fly {
+  to {
+    transform: scaleX(0.55);
+  }
+}

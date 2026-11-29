@@ -3,7 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f1eee5" />
     <meta
       name="description"
       content="Morpho: Solana market research, analytics and AI agents in one workspace."
@@ -11,6 +10,26 @@
     <title>Morpho</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="/assets/art/morpho-valley.webp" fetchpriority="high" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/assets/fonts/onest-cyrillic-wght-normal.woff2"
+      crossorigin
+    />
+    <meta name="theme-color" content="#f2ede2" />
+    <script>
+      // Theme before paint: beige unless the visitor chose white or black.
+      try {
+        var theme = localStorage.getItem('morpho-theme');
+        if (theme === 'white' || theme === 'black') document.documentElement.dataset.theme = theme;
+      } catch (error) {}
+      // The hero intro plays once on a plain visit; with an anchor or reduced motion the page is shown at rest.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash) {
+        document.documentElement.classList.add('intro');
+        setTimeout(() => document.documentElement.classList.remove('intro'), 6000);
+      }
+    </script>
   </head>
   <body>
     <div id="root"><!--app-html--></div>

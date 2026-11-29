@@ -1,33 +1,48 @@
 import { useRef, useState } from 'react';
 import { useLanguage } from './LanguageProvider';
-import { artwork } from '../lib/assets';
+import { atmosphere } from '../lib/atmosphere';
 import { useSceneMotion } from '../hooks/useSceneMotion';
+import { useSmoothScroll } from '../hooks/useSmoothScroll';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
+import { Preloader } from '../components/layout/Preloader';
 import { Hero } from '../components/sections/Hero';
+import { Reel } from '../components/sections/Reel';
+import { Statement } from '../components/sections/Statement';
 import { Terminal } from '../components/sections/Terminal';
+import { Manifesto } from '../components/sections/Manifesto';
+import { Marquee } from '../components/sections/Marquee';
 import { Instruments } from '../components/sections/Instruments';
+import { Glance } from '../components/sections/Glance';
 import { Research } from '../components/sections/Research';
 import { AgentWorkflow } from '../components/sections/AgentWorkflow';
 import { EarlyAccess } from '../components/sections/EarlyAccess';
+import { GuideButterfly } from '../components/atmosphere/GuideButterfly';
+import { PollenField } from '../components/atmosphere/PollenField';
+import { Cursor } from '../components/atmosphere/Cursor';
 
 export function App() {
   const { t, language } = useLanguage();
   const main = useRef<HTMLElement>(null);
   const research = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
+  useSmoothScroll();
   useSceneMotion(main, language);
 
   const explore = (next: number) => {
     setStep(next);
     requestAnimationFrame(() => {
-      research.current?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
-      });
-      research.current
-        ?.querySelector<HTMLButtonElement>(`[data-step="${next}"]`)
+      const target = research.current;
+      if (!target) return;
+      if (atmosphere.scrollTo) atmosphere.scrollTo(target);
+      else
+        target.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'instant'
+            : 'smooth',
+        });
+      target
+        .querySelector<HTMLButtonElement>(`[data-step="${next}"]`)
         ?.focus({ preventScroll: true });
     });
   };
@@ -36,32 +51,24 @@ export function App() {
     <>
       <a
         href="#main"
-        className="fixed top-[-100px] left-5 z-50 bg-ink px-5 py-3 text-white focus:top-3"
+        className="fixed top-[-100px] left-5 z-[95] rounded-full bg-ink px-5 py-3 text-cream focus:top-3"
       >
         {t('skip')}
       </a>
+      <Preloader />
       <Header />
-      <main id="main" ref={main} className="overflow-x-clip">
-        <div data-scene="opening" className="relative isolate bg-forest">
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 -z-20 h-[1300px] overflow-hidden sm:h-[1250px] md:h-[1120px]"
-          >
-            <img
-              data-motion="opening-landscape"
-              src={artwork.valley}
-              alt=""
-              width={1672}
-              height={941}
-              fetchPriority="high"
-              className="h-[calc(100%_+_80px)] w-full max-w-none object-cover object-[45%_0] md:object-[50%_0]"
-            />
-            <div className="sky-veil absolute inset-0" />
-          </div>
-          <Hero />
-          <Terminal />
-        </div>
+      <PollenField />
+      <Cursor />
+      <main id="main" ref={main} className="relative z-10 overflow-x-clip bg-paper">
+        <GuideButterfly />
+        <Hero />
+        <Reel />
+        <Statement />
+        <Terminal />
+        <Manifesto />
+        <Marquee />
         <Instruments onExplore={explore} />
+        <Glance />
         <Research selected={step} onSelect={setStep} sectionRef={research} />
         <AgentWorkflow />
         <EarlyAccess />

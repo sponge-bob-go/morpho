@@ -12,8 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "desktop": "npm run build && electron .",
-    "desktop:win": "npm run build && electron-builder --win zip --x64",
-    "desktop:mac": "npm run build && electron-builder --mac zip --universal"
+    "desktop:win": "npm run build && electron-builder --win zip --x64 --publish never",
+    "desktop:mac": "npm run build && electron-builder --mac zip --universal --publish never"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

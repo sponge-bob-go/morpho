@@ -40,7 +40,7 @@
   "main": "electron/main.cjs",
   "build": {
     "appId": "app.morpho.workspace",
-    "productName": "Morpho Workspace",
+    "productName": "Morpho Studio",
     "directories": {
       "output": "release"
     },

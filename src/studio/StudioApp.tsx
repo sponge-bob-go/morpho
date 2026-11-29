@@ -18,6 +18,7 @@ import { items } from '../workspace/data';
 import { seeded } from '../workspace/botany';
 import { ButterflyMark } from '../workspace/components/ui';
 import { cn } from '../lib/cn';
+import { isWindowsShell } from '../workspace/platform';
 
 /*
  * Morpho Studio — a code editor for markets. Tokens live in the explorer like files,
@@ -1093,7 +1094,12 @@ export function StudioApp() {
     <div className="studio isolate flex h-dvh flex-col overflow-hidden">
       <div aria-hidden="true" className="studio-backdrop" />
       {/* title bar */}
-      <header className="drag grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4">
+      <header
+        className={cn(
+          'drag grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4',
+          isWindowsShell && 'pr-[150px]',
+        )}
+      >
         <span className="flex items-center gap-2.5">
           <ButterflyMark size={15} />
           <span className="text-[13px] font-semibold tracking-[-0.01em]">Morpho Studio</span>

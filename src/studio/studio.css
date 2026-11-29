@@ -164,7 +164,7 @@
   }
 }
 
-/* ---------- Signature: morpho wings glowing behind liquid glass ---------- */
+/* ---------- Iridescent light behind liquid glass ---------- */
 .studio {
   background: transparent;
 }
@@ -178,32 +178,6 @@
     radial-gradient(38% 46% at 12% 22%, rgb(63 120 255 / 0.3), transparent 70%),
     radial-gradient(34% 42% at 88% 78%, rgb(138 116 255 / 0.24), transparent 70%),
     radial-gradient(30% 36% at 55% 105%, rgb(70 210 255 / 0.14), transparent 70%), var(--canvas);
-}
-.studio-backdrop img {
-  position: absolute;
-  opacity: 0.42;
-  filter: blur(16px) saturate(1.5);
-  animation: wing-drift 18s ease-in-out infinite alternate;
-}
-.studio-backdrop .wing-a {
-  left: -4%;
-  top: -10%;
-  height: 72%;
-  --r: -16deg;
-  transform: rotate(var(--r));
-}
-.studio-backdrop .wing-b {
-  right: -3%;
-  bottom: -14%;
-  height: 76%;
-  --r: 14deg;
-  transform: rotate(var(--r));
-  animation-delay: -9s;
-}
-@keyframes wing-drift {
-  to {
-    transform: rotate(calc(var(--r) * 0.7)) translateY(14px) scale(1.04);
-  }
 }
 
 /* Liquid glass: refracting blur, a specular edge on top, a darker lip below,
@@ -252,11 +226,6 @@
     0 16px 36px -14px rgb(0 0 0 / 0.75);
   backdrop-filter: blur(22px) saturate(2);
   -webkit-backdrop-filter: blur(22px) saturate(2);
-}
-@media (prefers-reduced-motion: reduce) {
-  .studio-backdrop img {
-    animation: none;
-  }
 }
 
 /* Text on glass needs more contrast than text on solid surfaces. */

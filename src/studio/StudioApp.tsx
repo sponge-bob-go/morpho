@@ -17,7 +17,6 @@ import type { Item } from '../workspace/data';
 import { items } from '../workspace/data';
 import { seeded } from '../workspace/botany';
 import { ButterflyMark } from '../workspace/components/ui';
-import { artwork } from '../lib/assets';
 import { cn } from '../lib/cn';
 
 /*
@@ -1092,10 +1091,7 @@ export function StudioApp() {
 
   return (
     <div className="studio isolate flex h-dvh flex-col overflow-hidden">
-      <div aria-hidden="true" className="studio-backdrop">
-        <img src={artwork.wingLeft} alt="" className="wing-a" />
-        <img src={artwork.wingRight} alt="" className="wing-b" />
-      </div>
+      <div aria-hidden="true" className="studio-backdrop" />
       {/* title bar */}
       <header className="drag grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4">
         <span className="flex items-center gap-2.5">

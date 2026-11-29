@@ -1,0 +1,51 @@
+name: Desktop build
+
+# Builds Morpho Studio for Windows and macOS. Every run attaches the zips as
+# artifacts; a pushed v* tag also publishes them on a GitHub release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: desktop:win
+            artifact: morpho-studio-windows
+          - os: macos-latest
+            script: desktop:mac
+            artifact: morpho-studio-macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The app is not signed with an Apple Developer ID yet.
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: release/*.zip
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.zip
+          name: Morpho Studio ${{ github.ref_name }}
+          body: |
+            Демо-сборка Morpho Studio. Данные демонстрационные, рынок и агент не подключены.
+
+            Windows: распакуйте zip и запустите «Morpho Studio.exe».
+            macOS: распакуйте zip, перетащите приложение в «Программы». Сборка не подписана:
+            при первом запуске нажмите на приложение правой кнопкой и выберите «Открыть».

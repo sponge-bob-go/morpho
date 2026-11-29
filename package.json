@@ -1,6 +1,6 @@
 {
   "name": "morpho",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Morpho — a research workspace for on-chain markets",
   "scripts": {
@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "desktop": "npm run build && electron .",
-    "desktop:win": "npm run build && electron-builder --win zip --x64"
+    "desktop:win": "npm run build && electron-builder --win zip --x64",
+    "desktop:mac": "npm run build && electron-builder --mac zip --universal"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -54,6 +55,18 @@
         "zip"
       ],
       "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.finance",
+      "identity": null
     }
   }
 }

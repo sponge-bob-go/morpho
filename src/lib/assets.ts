@@ -1,4 +1,5 @@
-const art = `${import.meta.env.BASE_URL}assets/art/`;
+// The prerendered HTML and all client entry pages share the same directory.
+const art = './assets/art/';
 
 export const artwork = {
   wingLeft: `${art}morpho-wing-left.webp`,

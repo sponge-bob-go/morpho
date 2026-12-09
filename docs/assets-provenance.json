@@ -1,7 +1,7 @@
 {
   "generator": "built-in image_gen",
   "date": "2026-11-14",
-  "original_butterfly": "public/assets/art/morpho-butterfly-cutout.webp (original project asset)",
+  "original_butterfly": "art-source/morpho-butterfly-cutout.webp (original project asset, kept as the source; not shipped)",
   "images": [
     {
       "asset": "public/assets/art/morpho-valley.webp",
@@ -13,5 +13,24 @@
     }
   ],
   "delivery": "Production uses RGB WebP exports at quality 88. PNG originals and legacy files are archived outside the project. Reference images were reviewed for composition and not copied as production assets.",
-  "botanicals": "Four existing project illustrations: botanical-fern, botanical-magnolia, botanical-flax, botanical-branch. WebP assets preserved from the original project."
+  "botanicals": "Four existing project illustrations: botanical-fern, botanical-magnolia, botanical-flax, botanical-branch. WebP assets preserved from the original project.",
+  "derived": [
+    {
+      "assets": [
+        "public/assets/art/morpho-wing-left.webp",
+        "public/assets/art/morpho-wing-right.webp",
+        "public/assets/art/morpho-body.webp"
+      ],
+      "from": "art-source/morpho-butterfly-cutout.webp",
+      "method": "Faint background alpha removed (alpha below 28 cleared), image split at the body axis (x=627) into left and right wings plus a feathered body strip, scaled to 420x720 per wing. Pixels of the painting are unchanged."
+    },
+    {
+      "assets": [
+        "public/assets/art/morpho-valley-hills.webp",
+        "public/assets/art/morpho-valley-canopy.webp"
+      ],
+      "from": "public/assets/art/morpho-valley.webp",
+      "method": "Depth planes for parallax. Hills: rows below the horizon (from 66% height) with a soft alpha ramp at 70-75%. Canopy: foliage mask (saturated green or dark pixels below 72%), kept only where connected to the bottom edge, holes filled, edge blurred 2.2px. RGB pixels are unchanged; only alpha is added."
+    }
+  ]
 }

@@ -1,82 +1,114 @@
 import { useRef } from 'react';
-import type { PointerEvent } from 'react';
+import { ArrowDown } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
-import { artwork } from '../../lib/assets';
-import { Container } from '../ui/Container';
-import { ButtonLink } from '../ui/Button';
-import { TextLink } from '../ui/TextLink';
-import { Multiline } from '../ui/Multiline';
-import { StatusDot } from '../ui/StatusDot';
+import { useHeroIntro } from '../../hooks/useHeroIntro';
+import { useTypeHero } from '../../hooks/useTypeHero';
+import { RotatingType } from '../ui/RotatingType';
+import { plainText } from '../ui/RichText';
 
+/**
+ * The opening in an agency manner: the name set across the full width, the headline
+ * typed beneath it with a pollen caret, a live line of what the agent is checking, and
+ * small exact type along the bottom edge. The full text is always in the markup.
+ */
 export function Hero() {
-  const { t } = useLanguage();
-  const butterfly = useRef<HTMLImageElement>(null);
-  const move = (event: PointerEvent<HTMLElement>) => {
-    if (
-      event.pointerType !== 'mouse' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    butterfly.current?.style.setProperty(
-      '--butterfly-x',
-      `${((event.clientX - rect.left) / rect.width - 0.5) * 10}px`,
-    );
-    butterfly.current?.style.setProperty(
-      '--butterfly-y',
-      `${((event.clientY - rect.top) / rect.height - 0.5) * 7}px`,
-    );
-  };
-  const reset = () => {
-    butterfly.current?.style.removeProperty('--butterfly-x');
-    butterfly.current?.style.removeProperty('--butterfly-y');
-  };
+  const { t, language } = useLanguage();
+  const section = useRef<HTMLElement>(null);
+  useHeroIntro(section);
+  useTypeHero(section);
+  const lines = t('heroTitle')
+    .replace(/\*/g, '')
+    .split(/<br\s*\/?\s*>/i);
+  const bottom = [t('heroKicker'), t('heroAside')].map((text) => text.split(/<br\s*\/?\s*>/i));
+
   return (
     <section
+      ref={section}
       data-scene="hero"
+      data-atmosphere="light"
       aria-labelledby="hero-title"
-      onPointerMove={move}
-      onPointerLeave={reset}
+      className="relative flex h-[100svh] min-h-[620px] flex-col bg-paper text-ink"
     >
-      <Container className="relative flex flex-col gap-0 pt-[124px] pb-3 text-[#192f2a] sm:grid sm:grid-cols-[1.6fr_.4fr] sm:items-center sm:gap-[22px] sm:pt-[130px] sm:pb-[30px] md:grid-cols-[1.5fr_.5fr] md:gap-[55px] md:pt-[150px] md:pb-[38px]">
-        <div className="relative z-10 max-w-[850px]">
-          <h1
-            id="hero-title"
-            className="text-[clamp(39px,10.5vw,59px)] leading-[1.12] font-normal tracking-[-.04em] [text-wrap:initial] sm:text-[clamp(44px,7vw,60px)] md:text-[clamp(50px,4.7vw,68px)] md:leading-[1.08]"
-          >
-            <Multiline text={t('heroTitle')} />
-          </h1>
-          <p className="mt-[22px] max-w-[510px] text-base leading-[1.8] text-[#293f37] sm:mt-[25px] sm:leading-[1.75] lg:text-[17px]">
-            {t('heroDescription')}
-          </p>
-          <div className="mt-6 flex flex-col items-start gap-[15px] sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-[26px]">
-            <ButtonLink href="#access">{t('getAccess')}</ButtonLink>
-            <TextLink href="#workspace" className="text-[13px]">
-              {t('seeHow')}
-            </TextLink>
-          </div>
-          <p className="mt-5 flex items-center gap-[9px] text-[10px] text-[#334d42] sm:text-[11px]">
-            <StatusDot className="size-[5px] bg-blue" />
-            {t('heroNote')}
-          </p>
-        </div>
+      <div className="px-gutter pt-[92px] sm:pt-[100px]">
         <div
-          data-motion="hero-butterfly"
-          className="pointer-events-none relative mt-1 mr-2.5 mb-[5px] h-[165px] w-[165px] max-w-full self-end sm:m-0 sm:h-[220px] sm:w-[165px] sm:justify-self-end md:h-[250px] md:w-[235px]"
+          data-motion="wordmark"
+          aria-hidden="true"
+          className="flex items-baseline overflow-hidden pb-[0.04em] text-[26vw] leading-[0.78] font-[520] tracking-[-0.075em] select-none"
         >
-          <div className="absolute inset-0 -rotate-[13deg]">
-            <img
-              ref={butterfly}
-              src={artwork.butterfly}
-              width={1024}
-              height={1024}
-              alt={t('butterflyAlt')}
-              fetchPriority="high"
-              className="original-butterfly size-full object-contain mix-blend-multiply drop-shadow-[7px_16px_12px_#27423926]"
-            />
-          </div>
+          {'morpho'.split('').map((letter, index) => (
+            <span key={index} data-letter className="inline-block will-change-transform">
+              {letter}
+            </span>
+          ))}
+          <span
+            data-letter
+            className="ml-[0.02em] inline-block size-[0.13em] rounded-full bg-pollen shadow-[0_0_0.2em_0.04em_#f4c36299]"
+          />
         </div>
-      </Container>
+      </div>
+      <span
+        data-butterfly-anchor="hero"
+        data-scale="0.62"
+        data-scale-mobile="0.5"
+        data-focus="0.35"
+        data-side="1"
+        aria-hidden="true"
+        className="absolute top-[112px] right-[19%] size-px sm:top-[130px]"
+      />
+
+      <div className="mt-8 grid flex-1 content-center gap-6 px-gutter sm:mt-4 md:grid-cols-[1.3fr_1fr] md:items-end md:gap-10">
+        <h1
+          id="hero-title"
+          className="text-[clamp(30px,8.6vw,44px)] leading-[1.02] font-[460] tracking-[-0.045em] sm:text-[clamp(40px,5vw,76px)]"
+        >
+          <span className="sr-only">{plainText(t('heroTitle'))}</span>
+          <span aria-hidden="true" data-typed-title>
+            {lines.map((line, index) => (
+              <span key={line} className={index === 0 ? 'block' : 'block text-ink/50'}>
+                <span data-typed-line={line}>{line}</span>
+                {index === lines.length - 1 && <span data-type-caret className="type-caret" />}
+              </span>
+            ))}
+          </span>
+        </h1>
+        <p
+          data-intro="rise"
+          className="flex flex-wrap items-baseline gap-x-2 text-[15px] leading-[1.4] md:justify-self-end md:pb-2 md:text-right"
+        >
+          <span className="text-ink/55">{t('heroWatchLabel')}:</span>
+          <RotatingType phrases={t('heroWatch').split('|')} className="font-medium" />
+          <span className="rounded-full border border-ink/15 px-2 py-px text-[11px] text-ink/55">
+            {language === 'ru' ? 'демо' : 'demo'}
+          </span>
+        </p>
+      </div>
+
+      <div className="grid grid-cols-[1fr_auto] items-end gap-x-8 gap-y-3 border-t border-ink/10 px-gutter pt-4 pb-5 sm:mx-[var(--spacing-gutter)] sm:grid-cols-[auto_auto_1fr_auto] sm:px-0 sm:pb-6">
+        {bottom.map((text, index) => (
+          <p
+            key={index}
+            data-intro="rise"
+            className={
+              'text-[14px] leading-[1.3] text-ink/75 sm:text-[15px] ' +
+              (index === 1 ? 'hidden sm:ml-10 sm:block' : '')
+            }
+          >
+            {text.map((line) => (
+              <span key={line} data-scramble className="block">
+                {line}
+              </span>
+            ))}
+          </p>
+        ))}
+        <a
+          href="#reel"
+          data-intro="rise"
+          aria-label={t('reelCue')}
+          className="col-start-2 row-start-1 grid size-11 place-items-center justify-self-end rounded-full text-ink/80 transition-colors hover:text-ink sm:col-start-4"
+        >
+          <ArrowDown size={20} strokeWidth={1.5} />
+        </a>
+      </div>
     </section>
   );
 }

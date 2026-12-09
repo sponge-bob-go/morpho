@@ -1,7 +1,6 @@
 import { TrendingUp } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { PreviewWindow } from '../ui/PreviewWindow';
-import { StatusDot } from '../ui/StatusDot';
 import { cn } from '../../lib/cn';
 
 export function DiscoveryPreview() {
@@ -12,7 +11,7 @@ export function DiscoveryPreview() {
     ['GROVE', '$624.8K', '+8.2%'],
   ];
   return (
-    <PreviewWindow title="Discovery" hint={t('sceneDemo')} className="-rotate-2 md:-ml-[35px]">
+    <PreviewWindow title="Discovery" hint={t('sceneDemo')} className="-rotate-[1.5deg]">
       <div className="grid grid-cols-[1fr_1fr_.8fr] gap-2 px-4 pt-6 pb-3 text-[10px] text-[#65715f] sm:gap-[15px] sm:px-[23px]">
         <span>{t('asset')}</span>
         <span className="text-right">{t('volume')}</span>
@@ -23,11 +22,11 @@ export function DiscoveryPreview() {
           key={id}
           className={cn(
             'mx-2 grid grid-cols-[1fr_1fr_.8fr] items-center gap-2 border-b border-[#e0e6d8] px-2 py-[17px] text-xs tabular-nums sm:mx-3 sm:gap-[15px] sm:px-3',
-            id === 'FERN' && 'rounded-[5px] border-transparent bg-[#e3ebd9]',
+            id === 'FERN' && 'rounded-[5px] border-transparent bg-[#f4c3622e]',
           )}
         >
           <b className="flex items-center gap-1 font-medium sm:text-[13px]">
-            {id === 'FERN' && <StatusDot className="bg-[#6d8359]" />}
+            {id === 'FERN' && <span className="pollen-dot" />}
             {id}
           </b>
           <span className="text-right">{volume}</span>

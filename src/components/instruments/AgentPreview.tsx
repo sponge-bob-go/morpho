@@ -11,7 +11,7 @@ export function AgentPreview() {
     <PreviewWindow
       title="Morpho / Agent"
       hint={t('sceneDemo')}
-      className="-rotate-1 bg-[#f8fbf7] md:max-w-[490px]"
+      className="-rotate-1 md:max-w-[480px]"
     >
       <p className="m-4 mt-[21px] font-serif text-lg leading-[1.55] text-[#2c4942] sm:m-[25px] sm:text-xl">
         {t('sceneAgentPrompt')}

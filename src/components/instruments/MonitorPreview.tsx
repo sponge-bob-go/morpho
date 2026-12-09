@@ -13,7 +13,7 @@ export function MonitorPreview() {
     <PreviewWindow
       title="FERN / Thesis"
       hint={t('sceneHistory')}
-      className="bg-[#fcfaf3] sm:grid sm:max-w-[640px] sm:grid-cols-3 sm:[&>div:first-child]:col-span-full md:-ml-5"
+      className="sm:grid sm:max-w-[620px] sm:grid-cols-3 sm:[&>div:first-child]:col-span-full"
     >
       {events.map((event, index) => (
         <div
@@ -24,10 +24,10 @@ export function MonitorPreview() {
           <div className="relative border-l border-[#c9c1ac] pb-3 pl-4 sm:mt-5 sm:border-t sm:border-l-0 sm:pt-[22px] sm:pb-0 sm:pl-0">
             <span
               aria-hidden="true"
-              className={`absolute top-[5px] -left-1 size-[7px] rounded-full sm:-top-1 sm:left-0 ${index === 2 ? 'bg-[#4e7190] outline-4 outline-[#e4e8e9]' : 'bg-[#9b9479]'}`}
+              className={`absolute top-[5px] -left-1 size-[7px] rounded-full sm:-top-1 sm:left-0 ${index === 2 ? 'bg-pollen outline-4 outline-pollen/25 shadow-[0_0_12px_#f4c362]' : 'bg-[#9b9479]'}`}
             />
             <strong
-              className={`block text-xs leading-relaxed font-medium ${index === 2 ? 'text-[#4e7190]' : ''}`}
+              className={`block text-xs leading-relaxed font-medium ${index === 2 ? 'text-[#8a6418]' : ''}`}
             >
               {event.title}
             </strong>

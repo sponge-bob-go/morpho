@@ -1,63 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, RefObject } from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
+import type { CSSProperties, KeyboardEvent, RefObject } from 'react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { getResearchSteps } from '../../data/research';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { gsap, useGSAP } from '../../lib/animation';
+import { cn } from '../../lib/cn';
 import { Container } from '../ui/Container';
-import { Multiline } from '../ui/Multiline';
-
-const volume = 'M0 80 35 75 70 65 105 70 140 45 175 50 210 30 245 40 280 20 320 12';
-const liquidity = 'M0 80 35 77 70 79 105 73 140 70 175 71 210 63 245 61 280 56 320 53';
-
-function EvidenceChart({ step }: { step: number }) {
-  const { language } = useLanguage();
-  if (step === 2) return null;
-  const captions =
-    language === 'ru'
-      ? [
-          'FERN · иллюстративная динамика объёма',
-          'Объём и ликвидность · нормированные значения',
-          '',
-          'История наблюдения · условный сценарий',
-        ]
-      : [
-          'FERN · illustrative volume dynamics',
-          'Volume and liquidity · normalized values',
-          '',
-          'Observation history · illustrative scenario',
-        ];
-  return (
-    <>
-      <svg
-        viewBox="0 0 320 100"
-        role="img"
-        aria-label={captions[step]}
-        className="mt-3.5 mb-1 block h-[100px] w-full sm:h-[110px]"
-      >
-        <path d="M0 25H320M0 55H320M0 85H320" fill="none" stroke="#e2e4d9" strokeDasharray="3 5" />
-        <path
-          d={step === 3 ? 'M15 70H150L300 35' : volume}
-          fill="none"
-          stroke="#557895"
-          strokeWidth={2}
-        />
-        {step === 1 && (
-          <path d={liquidity} fill="none" stroke="#a98565" strokeWidth={2} strokeDasharray="5 5" />
-        )}
-        {step === 3 && (
-          <g fill="#557895" stroke="#fcfbf5" strokeWidth={3}>
-            <circle cx={15} cy={70} r={5} />
-            <circle cx={150} cy={70} r={5} />
-            <circle cx={300} cy={35} r={5} />
-          </g>
-        )}
-      </svg>
-      <p className="mb-3 text-[9px] text-muted sm:text-[10px]">{captions[step]}</p>
-    </>
-  );
-}
+import { RichText } from '../ui/RichText';
+import { RevealLines } from '../ui/Reveal';
+import { StageVisual } from '../research/StageVisual';
 
 type Props = {
   selected: number;
@@ -70,34 +22,26 @@ export function Research({ selected, onSelect, sectionRef }: Props) {
   const steps = getResearchSteps(language);
   const step = steps[selected];
   const labels = [t('stepDiscover'), t('stepAnalyze'), t('stepValidate'), t('stepMonitor')];
-  const tabs = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const evidence = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState({ left: 0, width: 0, bottom: 0 });
+  const lens = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const progress = (selected + 0.5) / 4;
 
-  useLayoutEffect(() => {
-    const list = tabs.current;
-    if (!list) return;
-    const measure = () => {
-      const active = buttons.current[selected];
-      if (active)
-        setIndicator({
-          left: active.offsetLeft,
-          width: active.offsetWidth,
-          bottom: list.offsetHeight - active.offsetTop - active.offsetHeight - 1,
-        });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [selected, language]);
-
+  // Each stage zooms in from the previous one: approaching the data rather than switching slides.
   useGSAP(
     () => {
-      if (!reduced)
-        gsap.fromTo(evidence.current, { y: 5 }, { y: 0, duration: 0.3, ease: 'power3.out' });
+      if (reduced) return;
+      gsap.fromTo(
+        lens.current?.querySelector('figure') ?? null,
+        { scale: 1.18, opacity: 0, filter: 'blur(10px)' },
+        { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out' },
+      );
+      gsap.fromTo(
+        copy.current?.children ?? [],
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05 },
+      );
     },
     { scope: sectionRef, dependencies: [selected, reduced], revertOnUpdate: true },
   );
@@ -119,115 +63,170 @@ export function Research({ selected, onSelect, sectionRef }: Props) {
     <section
       ref={sectionRef}
       id="research"
-      className="bg-paper py-[55px] sm:py-[65px] md:pt-[90px] md:pb-[95px]"
+      data-atmosphere="light"
+      className="relative overflow-clip bg-paper py-24 sm:py-32"
     >
       <Container>
-        <div className="sm:flex sm:items-end sm:justify-between sm:gap-[30px] md:gap-[65px]">
-          <h2 className="section-heading">
-            <Multiline text={t('researchTitle')} />
+        <div className="grid gap-6 md:grid-cols-[1.3fr_1fr] md:items-end">
+          <h2 data-reveal-group className="t-heading">
+            <RevealLines text={t('researchTitle')} />
           </h2>
-          <div className="mt-5 text-[15px] leading-[1.8] text-muted sm:mt-0 sm:max-w-[350px]">
+          <div className="max-w-[400px] text-[16px] leading-[1.65] text-muted md:justify-self-end">
             <p>{t('researchIntro')}</p>
-            <span className="mt-4 block text-[11px]">{t('scenarioLabel')}</span>
+            <p className="label mt-4 text-ink/70">
+              <span className="pollen-dot" aria-hidden="true" />
+              {t('scenarioLabel')}
+            </p>
           </div>
         </div>
-        <div
-          data-tablist
-          ref={tabs}
-          role="tablist"
-          aria-label={t('stagesLabel')}
-          className="relative isolate mt-7 grid grid-cols-2 gap-x-[22px] border-b border-[#aeb9a8] sm:mt-[45px] sm:grid-cols-4 sm:gap-x-4 md:gap-x-6"
-        >
-          {labels.map((label, index) => (
-            <button
-              key={index}
-              ref={(node) => {
-                buttons.current[index] = node;
-              }}
-              id={`research-tab-${index}`}
-              role="tab"
-              type="button"
-              data-step={index}
-              aria-controls="research-panel"
-              aria-selected={selected === index}
-              tabIndex={selected === index ? 0 : -1}
-              onClick={() => onSelect(index)}
-              onKeyDown={keydown}
-              className={`group relative flex min-h-[61px] items-center gap-2.5 py-[15px] text-left text-sm sm:min-h-[70px] md:gap-[15px] md:text-base ${selected === index ? 'text-[#355f80]' : 'text-[#657461]'}`}
-            >
-              <span className="font-mono text-[11px]">0{index + 1}</span>
-              <span>{label}</span>
-              {index < 3 && (
-                <ChevronRight
-                  size={16}
-                  aria-hidden="true"
-                  className="ml-auto hidden transition-transform duration-300 group-hover:translate-x-1 sm:block"
-                />
-              )}
-            </button>
-          ))}
-          <span
+
+        <div className="relative mt-14 sm:mt-20">
+          {/* The path of the investigation: a stem that grows to the current stage. */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 h-0.5 bg-blue transition-[transform,width,bottom] duration-450 ease-out"
-            style={{
-              transform: `translateX(${indicator.left}px)`,
-              width: indicator.width,
-              bottom: indicator.bottom,
-            }}
-          />
+            className="absolute inset-x-0 top-[30px] hidden h-px bg-ink/15 sm:block"
+          >
+            <div
+              className="h-full origin-left bg-gradient-to-r from-morpho via-pollen to-pollen transition-transform duration-700 ease-(--ease-morpho)"
+              style={{ transform: `scaleX(${progress})` }}
+            />
+            <span
+              className="absolute top-1/2 size-3 -translate-1/2 rounded-full bg-pollen shadow-[0_0_0_6px_#f4c36230,0_0_22px_4px_#f4c362] transition-[left] duration-700 ease-(--ease-morpho)"
+              style={{ left: `${progress * 100}%` }}
+            />
+          </div>
+          <div
+            data-tablist
+            role="tablist"
+            aria-label={t('stagesLabel')}
+            className="relative grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-0"
+          >
+            {labels.map((label, index) => {
+              const active = selected === index;
+              const passed = index < selected;
+              return (
+                <button
+                  key={index}
+                  ref={(node) => {
+                    buttons.current[index] = node;
+                  }}
+                  id={`research-tab-${index}`}
+                  role="tab"
+                  type="button"
+                  data-step={index}
+                  aria-controls="research-panel"
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => onSelect(index)}
+                  onKeyDown={keydown}
+                  className={cn(
+                    'group flex flex-col items-start gap-1 rounded-2xl px-4 py-3 text-left transition-colors sm:items-center sm:rounded-none sm:px-2 sm:pt-12 sm:pb-2 sm:text-center',
+                    active
+                      ? 'bg-ink text-cream sm:bg-transparent sm:text-ink'
+                      : 'text-ink/55 hover:text-ink',
+                    'max-sm:border max-sm:border-ink/10',
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute top-[24px] hidden size-3 -translate-x-1/2 rounded-full border-2 transition-colors sm:block',
+                      active || passed ? 'border-pollen bg-paper' : 'border-ink/25 bg-paper',
+                    )}
+                    style={{ left: `${(index + 0.5) * 25}%` }}
+                  />
+                  <span className="font-mono text-[11px] opacity-70">0{index + 1}</span>
+                  <span className="text-[17px] font-medium tracking-[-0.02em] sm:text-[20px]">
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
+
         <div
           id="research-panel"
           role="tabpanel"
           aria-labelledby={`research-tab-${selected}`}
           tabIndex={0}
-          className="grid grid-cols-1 gap-7 pt-7 sm:min-h-[460px] sm:grid-cols-[.95fr_1.05fr] sm:gap-[30px] sm:pt-10 md:gap-[75px]"
+          className="mt-10 grid grid-cols-1 gap-8 sm:mt-14 md:grid-cols-[0.9fr_1.1fr] md:gap-16"
         >
-          <div>
-            <span className="text-[11px] text-[#617458]">{step.context}</span>
-            <h3 className="mt-4 font-serif text-[30px] leading-tight tracking-[-.025em] sm:text-[28px] md:text-[32px]">
-              <Multiline text={step.title} />
+          <div ref={copy} className="md:pt-6">
+            <span className="font-mono text-[12px] text-olive">{step.context}</span>
+            <h3 className="mt-4 text-[clamp(30px,7vw,38px)] leading-[1.04] font-[460] tracking-[-0.04em] md:text-[clamp(36px,3.2vw,48px)]">
+              <RichText text={step.title} accentClassName="italic" />
             </h3>
-            <p className="mt-5 max-w-[460px] text-[15px] leading-[1.85] text-muted sm:text-base">
+            <p className="mt-6 max-w-[460px] text-[16px] leading-[1.7] text-muted">
               {step.description}
             </p>
             <button
               data-next-step
               type="button"
               onClick={() => onSelect((selected + 1) % 4)}
-              className="mt-[22px] flex min-h-11 items-center gap-[18px] py-1.5 text-sm text-blue"
+              className="group mt-8 inline-flex min-h-11 items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-5 text-[14px] font-medium text-cream"
             >
-              {selected === 3
-                ? language === 'ru'
-                  ? 'Начать заново'
-                  : 'Start again'
-                : t('nextStep')}
-              <ArrowRight size={17} aria-hidden="true" />
+              {selected === 3 ? t('restart') : t('nextStep')}
+              <span className="grid size-8 place-items-center rounded-full bg-pollen text-ink transition-transform duration-500 ease-(--ease-morpho) group-hover:translate-x-0.5">
+                {selected === 3 ? (
+                  <RotateCcw size={15} aria-hidden="true" />
+                ) : (
+                  <ArrowRight size={15} aria-hidden="true" />
+                )}
+              </span>
             </button>
           </div>
-          <div
-            ref={evidence}
-            data-testid="research-evidence"
-            aria-live="polite"
-            className="self-start rounded-[10px] bg-[#fcfbf5] px-5 py-6 shadow-[0_18px_40px_-28px_#40533b44] sm:px-6 md:px-[30px] md:py-[27px]"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-[#d8dfd0] pb-[18px] text-[13px] md:gap-5 md:text-[15px]">
-              <strong className="font-medium">{step.head}</strong>
-              <small className="text-[9px] whitespace-nowrap text-muted sm:text-[10px]">
-                {language === 'ru' ? 'Демо / Solana' : 'Demo / Solana'}
-              </small>
-            </div>
-            <EvidenceChart step={selected} />
-            {step.rows.map(([label, value]) => (
+          <div className="relative">
+            <span
+              data-butterfly-anchor="research"
+              data-scale="0.34"
+              data-scale-mobile="0.42"
+              data-focus="0.45"
+              data-side="1"
+              aria-hidden="true"
+              className="absolute -top-3 right-16 size-px"
+            />
+            <div
+              ref={lens}
+              data-testid="research-evidence"
+              aria-live="polite"
+              className="grain relative overflow-hidden rounded-[28px] bg-terminal p-5 text-terminal-ink shadow-[0_50px_90px_-50px_#0c1512cc] sm:p-7"
+            >
               <div
-                key={label}
-                className="flex justify-between gap-4 border-b border-[#e1e5d9] py-[15px] text-xs sm:gap-5 sm:text-[13px]"
-              >
-                <span>{label}</span>
-                <strong className="text-right font-medium text-olive">{value}</strong>
+                aria-hidden="true"
+                className="glow-orb pointer-events-none absolute -top-24 -right-20 size-[380px]"
+                style={{ '--orb': '#f4c36233' } as CSSProperties}
+              />
+              <div className="relative z-10 flex items-center justify-between gap-3 text-[14px]">
+                <strong className="font-medium">{step.head}</strong>
+                <small className="rounded-full border border-terminal-line px-2.5 py-0.5 font-mono text-[10.5px] whitespace-nowrap text-terminal-muted">
+                  {t('demoSolana')}
+                </small>
               </div>
-            ))}
-            <p className="mt-[18px] text-[13px] leading-[1.8] text-muted">{step.note}</p>
+              <div className="relative z-10 mt-5 overflow-hidden rounded-2xl border border-terminal-line bg-white/[0.02] p-4">
+                {!reduced && selected === 0 && (
+                  <div
+                    aria-hidden="true"
+                    className="scan-beam pointer-events-none absolute inset-0"
+                  />
+                )}
+                <StageVisual step={selected} />
+              </div>
+              <dl className="relative z-10 mt-4">
+                {step.rows.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex justify-between gap-4 border-b border-terminal-line py-3 text-[13px]"
+                  >
+                    <dt className="text-terminal-ink/75">{label}</dt>
+                    <dd className="text-right font-medium text-pollen-soft">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="relative z-10 mt-4 text-[13px] leading-[1.7] text-terminal-ink/65">
+                {step.note}
+              </p>
+            </div>
           </div>
         </div>
       </Container>

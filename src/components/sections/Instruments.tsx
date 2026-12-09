@@ -1,47 +1,39 @@
-import { Fragment } from 'react';
+import type { CSSProperties } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../../app/LanguageProvider';
 import { instruments } from '../../data/instruments';
 import type { InstrumentKind } from '../../data/instruments';
 import { cn } from '../../lib/cn';
 import { Container } from '../ui/Container';
 import { DemoLink } from '../ui/Button';
-import { Multiline } from '../ui/Multiline';
+import { RevealLines } from '../ui/Reveal';
 import { DiscoveryPreview } from '../instruments/DiscoveryPreview';
 import { AnalyticsPreview } from '../instruments/AnalyticsPreview';
 import { AgentPreview } from '../instruments/AgentPreview';
 import { MonitorPreview } from '../instruments/MonitorPreview';
-import { LandscapeInterlude } from './LandscapeInterlude';
 
-const variants = {
+const surfaces: Record<InstrumentKind, { surface: string; plant: string; wide: boolean }> = {
   discovery: {
-    surface: 'bg-sage',
-    layout: 'md:grid-cols-[.8fr_1.2fr]',
-    plant:
-      'h-[620px] w-[420px] -right-[125px] -top-[60px] rotate-[10deg] sm:h-[720px] sm:w-[540px] sm:-right-[65px] sm:-top-[100px] md:h-[780px] md:-right-[130px] md:-top-[130px]',
-    caption: 'text-[#5b6c54]',
+    surface: 'var(--color-sage)',
+    plant: 'right-[-6%] top-[-14%] h-[135%] rotate-[8deg]',
+    wide: true,
   },
   engine: {
-    surface: 'bg-blush',
-    layout: 'md:grid-cols-[1.15fr_.85fr]',
-    plant:
-      'h-[580px] w-[600px] -left-[170px] -top-[25px] -rotate-[8deg] sm:h-[680px] sm:w-[690px] sm:-left-[110px] sm:-top-[70px] md:h-[760px] md:w-[750px] md:-left-[235px] md:-top-[80px]',
-    caption: 'text-[#786552]',
+    surface: 'var(--color-blush)',
+    plant: 'left-[-20%] top-[-6%] h-[120%] -rotate-[6deg]',
+    wide: false,
   },
   agents: {
-    surface: 'bg-forest-light text-[#edf1e5]',
-    layout: 'md:grid-cols-[.8fr_1.2fr]',
-    plant:
-      'h-[620px] w-[530px] -right-[170px] -top-10 rotate-[8deg] mix-blend-screen opacity-70 sm:h-[720px] sm:w-[690px] sm:-right-[120px] sm:-top-[100px] md:h-[780px] md:-right-[195px] md:-top-[130px]',
-    caption: 'text-[#bdcfb5]',
+    surface: 'var(--color-moss)',
+    plant: 'right-[-24%] top-[-10%] h-[125%] rotate-[6deg]',
+    wide: false,
   },
   monitor: {
-    surface: 'bg-sand',
-    layout: 'md:grid-cols-[.75fr_1.25fr] md:gap-[70px] md:min-h-[620px]',
-    plant:
-      'h-[650px] w-[620px] -right-[170px] -top-[70px] -rotate-[10deg] sm:h-[700px] sm:w-[700px] sm:-right-[140px] sm:-top-[100px] md:h-[760px] md:w-[740px] md:-right-[165px] md:-top-[85px]',
-    caption: 'text-[#756a4f]',
+    surface: 'var(--color-sand)',
+    plant: 'left-[-4%] top-[-16%] h-[135%] -rotate-[8deg]',
+    wide: true,
   },
-} as const;
+};
 
 function Preview({ kind }: { kind: InstrumentKind }) {
   switch (kind) {
@@ -56,73 +48,51 @@ function Preview({ kind }: { kind: InstrumentKind }) {
   }
 }
 
+/**
+ * Capabilities as large media, in the manner of a studio's case studies: a botanical
+ * plate fills the frame, the product window floats inside it at a different depth.
+ */
 export function Instruments({ onExplore }: { onExplore: (step: number) => void }) {
   const { t } = useLanguage();
   return (
-    <section id="features" className="overflow-clip bg-paper pt-[55px] sm:pt-[65px] md:pt-[85px]">
-      <Container className="mb-[35px] sm:mb-10 sm:flex sm:items-end sm:justify-between sm:gap-[30px] md:mb-[60px] md:gap-[60px]">
-        <h2 className="section-heading">
-          <Multiline text={t('featuresTitle')} />
+    <section
+      id="features"
+      data-atmosphere="light"
+      className="relative bg-paper pt-16 pb-24 sm:pb-36"
+    >
+      <Container>
+        <div className="flex items-end justify-between border-b border-line pb-4 text-[14px]">
+          <span>{t('highlights')}</span>
+          <a href="/app.html" className="link-underline relative inline-flex items-center gap-1.5">
+            {t('openApp')}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </div>
+        <h2 data-reveal-group className="t-heading mt-10 max-w-[1100px] sm:mt-14">
+          <RevealLines text={t('featuresTitle')} />
         </h2>
-        <p className="mt-5 text-[15px] leading-[1.8] text-muted sm:mt-0 sm:max-w-[360px] md:text-base">
+        <p className="mt-6 max-w-[420px] text-[16px] leading-[1.6] text-muted">
           {t('featuresIntro')}
         </p>
-      </Container>
-      {instruments.map((instrument) => {
-        const variant = variants[instrument.kind];
-        const reversed = instrument.kind === 'engine';
-        const dark = instrument.kind === 'agents';
-        return (
-          <Fragment key={instrument.kind}>
-            <article
-              data-scene="instrument"
-              data-instrument={instrument.kind}
-              className={cn('relative isolate overflow-clip', variant.surface)}
-            >
-              <Container
-                className={cn(
-                  'grid items-center gap-0 py-[38px] [perspective:1500px] sm:py-[42px] md:min-h-[645px] md:gap-[75px] md:py-0',
-                  variant.layout,
-                )}
+
+        <div className="mt-14 grid gap-x-5 gap-y-16 md:mt-20 md:grid-cols-2">
+          {instruments.map((instrument, index) => {
+            const look = surfaces[instrument.kind];
+            const dark = instrument.kind === 'agents';
+            return (
+              <article
+                key={instrument.kind}
+                data-scene="instrument"
+                data-instrument={instrument.kind}
+                className={cn(look.wide && 'md:col-span-2')}
               >
                 <div
+                  data-cursor={t('cursorOpen')}
                   className={cn(
-                    'relative z-10 max-w-[550px] md:max-w-[430px] md:py-[60px]',
-                    reversed && 'md:col-start-2 md:row-start-1 md:justify-self-end',
+                    'group relative isolate grid place-items-center overflow-hidden rounded-[24px] px-4 py-10 [perspective:1400px] sm:px-10',
+                    look.wide ? 'aspect-[4/5] sm:aspect-[16/10] md:aspect-[16/8]' : 'aspect-[4/5]',
                   )}
-                >
-                  <h3 className="text-[39px] leading-[1.1] font-normal tracking-[-.035em] sm:text-[44px] md:text-[clamp(38px,4vw,56px)]">
-                    {t(instrument.title)}
-                  </h3>
-                  <span
-                    className={cn(
-                      'mt-4 block text-[11px] sm:mt-5',
-                      dark ? 'text-[#d0dfc2]' : 'text-olive',
-                    )}
-                  >
-                    {instrument.name}
-                  </span>
-                  <p
-                    className={cn(
-                      'mt-[18px] max-w-[520px] text-base leading-[1.85]',
-                      dark ? 'text-[#c1cebd]' : 'text-muted',
-                    )}
-                  >
-                    {t(instrument.description)}
-                  </p>
-                  <DemoLink
-                    onClick={() => onExplore(instrument.step)}
-                    className={dark ? 'border-[#80977d] text-[#d0dfc2]' : ''}
-                  >
-                    {t('tryInstrument')}
-                  </DemoLink>
-                </div>
-                <div
-                  className={cn(
-                    'relative isolate mt-5 flex h-[490px] min-w-0 items-center justify-center [perspective:1200px] sm:mt-2.5 sm:h-[520px] sm:w-full sm:max-w-[650px] sm:justify-self-center md:mt-0 md:h-[550px] md:max-w-none',
-                    reversed && 'md:col-start-1 md:row-start-1',
-                    (dark || instrument.kind === 'monitor') && 'h-[560px]',
-                  )}
+                  style={{ background: look.surface } as CSSProperties}
                 >
                   <img
                     data-motion="plant"
@@ -132,26 +102,49 @@ export function Instruments({ onExplore }: { onExplore: (step: number) => void }
                     height={instrument.kind === 'discovery' ? 1536 : 1024}
                     loading="lazy"
                     className={cn(
-                      'pointer-events-none absolute -z-10 max-w-none origin-[50%_90%] object-contain mix-blend-multiply',
-                      variant.plant,
+                      'pointer-events-none absolute -z-10 w-auto max-w-none object-contain transition-transform duration-[1.2s] ease-(--ease-morpho) group-hover:scale-[1.04]',
+                      dark ? 'opacity-50 mix-blend-screen' : 'mix-blend-multiply',
+                      look.plant,
                     )}
                   />
-                  <Preview kind={instrument.kind} />
-                  <p
+                  <div data-motion="pip" className="w-full max-w-[460px]">
+                    <Preview kind={instrument.kind} />
+                  </div>
+                  <span
                     className={cn(
-                      'absolute inset-x-0 bottom-[7px] text-center font-serif text-[11px] leading-relaxed italic md:bottom-6 md:max-w-[450px] md:text-left md:text-xs',
-                      variant.caption,
+                      'absolute top-4 left-4 rounded-full px-3.5 py-1.5 text-[13px]',
+                      dark ? 'glass-dark text-terminal-ink' : 'glass text-ink',
                     )}
                   >
-                    {t(instrument.caption)}
-                  </p>
+                    {String(index + 1).padStart(2, '0')} {instrument.name}
+                  </span>
                 </div>
-              </Container>
-            </article>
-            {instrument.kind === 'engine' && <LandscapeInterlude />}
-          </Fragment>
-        );
-      })}
+                <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr] sm:gap-8">
+                  <h3 className="text-[clamp(26px,2.6vw,38px)] leading-[1.02] font-[460] tracking-[-0.04em]">
+                    {t(instrument.title)}
+                  </h3>
+                  <div>
+                    <p className="max-w-[440px] text-[15.5px] leading-[1.6] text-muted">
+                      {t(instrument.description)}
+                    </p>
+                    <DemoLink onClick={() => onExplore(instrument.step)} className="mt-5 text-ink">
+                      {t('tryInstrument')}
+                    </DemoLink>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </Container>
+      <span
+        data-butterfly-anchor="features"
+        data-scale="0.45"
+        data-scale-mobile="0.55"
+        data-side="1"
+        aria-hidden="true"
+        className="absolute top-[150px] right-[8%] size-px"
+      />
     </section>
   );
 }
